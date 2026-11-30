@@ -1,6 +1,6 @@
 // Ficha ilustrada do adversário: mesmo pergaminho da ficha de personagem, com a descrição do Bestiário
 // separada em cartas de Habilidade (com botões) e blocos de Combate, Social e Sobre.
-import { ID, CONDICOES, estado, tpl } from './util.mjs'
+import { ID, CONDICOES, DESCRICOES, estado, tpl } from './util.mjs'
 import { CLASSE_FICHA, DADOS, sinal, listaCondicoes, iconeDoItem } from './ficha.mjs'
 
 export const CLASSE_ADV = 'eem-adversario'
@@ -256,7 +256,7 @@ function criarClasse(Base) {
       const alvos = [...game.user.targets].map((t) => t.actor).filter(Boolean)
       if (!alvos.length) {
         const titulo = CONDICOES[id] ?? game.i18n.localize(`EEM.${id}`)
-        return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.document }), content: `<h4>${titulo}</h4>${game.i18n.localize(`EEM.${id}Description`)}` })
+        return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.document }), content: `<h4>${titulo}</h4>${DESCRICOES[id] ? `<p>${DESCRICOES[id]}</p>` : game.i18n.localize(`EEM.${id}Description`)}` })
       }
       for (const a of alvos) await a.toggleStatusEffect(id, { active: true })
       ui.notifications.info(`${CONDICOES[id] ?? id}: ${alvos.map((a) => a.name).join(', ')}`)

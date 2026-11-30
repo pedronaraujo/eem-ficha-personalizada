@@ -94,7 +94,7 @@
     <div class="eem-cond-grade">
       {{#each eem.condicoes as |c|}}
         <button type="button" class="eem-cond {{#if c.ativo}}ativa{{/if}}" {{#if @root.isOwner}}data-action="eemCondicao"{{/if}} data-status="{{c.id}}"
-          data-tooltip="<strong>{{c.nome}}</strong><br>{{localize (concat 'EEM.' c.id 'Description')}}" aria-pressed="{{#if c.ativo}}true{{else}}false{{/if}}" aria-label="{{c.nome}}">
+          data-tooltip="<strong>{{c.nome}}</strong><br>{{c.desc}}" aria-pressed="{{#if c.ativo}}true{{else}}false{{/if}}" aria-label="{{c.nome}}">
           <img src="{{c.img}}" alt="">
         </button>
       {{/each}}

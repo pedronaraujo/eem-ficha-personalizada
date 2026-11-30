@@ -1,5 +1,5 @@
 // Land of Eem — Fichas Personalizadas: ficha ilustrada de personagem e de adversário.
-import { ID, estado, tpl, TEMPLATES } from './util.mjs'
+import { ID, estado, tpl, TEMPLATES, traduzirCondicoes } from './util.mjs'
 import { registrarFicha, CLASSE_FICHA } from './ficha.mjs'
 import { registrarFichaAdversario } from './ficha-adversario.mjs'
 
@@ -58,6 +58,8 @@ Hooks.once('init', () => {
 })
 
 Hooks.once('setup', () => registrarFichas())
+// Textos das Condições do sistema em português (tooltip, chat e ficha do sistema também).
+Hooks.once('i18nInit', () => traduzirCondicoes())
 
 Hooks.once('ready', async () => {
   registrarFichas(true)

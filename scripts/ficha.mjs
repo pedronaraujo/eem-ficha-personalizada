@@ -1,5 +1,5 @@
 // Ficha ilustrada do personagem: estende a ficha do sistema e troca o visual (pergaminho, cartas com botão Usar).
-import { ID, PATREON, ATRIBUTOS, SKILLS, CONDICOES, estado, tpl, patreon } from './util.mjs'
+import { ID, PATREON, ATRIBUTOS, SKILLS, CONDICOES, DESCRICOES, estado, tpl, patreon } from './util.mjs'
 
 // Automação vem do módulo do Patreon (se ativo); sem ele, as cartas só mostram o texto.
 const autoDe = (item) => patreon()?.autoDe?.(item) ?? null
@@ -98,7 +98,7 @@ export function carta(item, dados) {
 /** Condições do sistema (com o nome em português) e se estão ativas no ator. */
 export function listaCondicoes(ativos) {
   return (CONFIG.statusEffects ?? []).filter((e) => e.flags?.['land-of-eem-rpg']?.condition || CONDICOES[e.id])
-    .map((e) => ({ id: e.id, img: e.img, nome: CONDICOES[e.id] ?? game.i18n.localize(e.name), ativo: ativos.has(e.id) }))
+    .map((e) => ({ id: e.id, img: e.img, nome: CONDICOES[e.id] ?? game.i18n.localize(e.name), desc: DESCRICOES[e.id] ?? game.i18n.localize(`EEM.${e.id}Description`), ativo: ativos.has(e.id) }))
 }
 
 /** Cria a classe da ficha a partir da ficha de personagem do sistema. */
