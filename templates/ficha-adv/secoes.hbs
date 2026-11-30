@@ -17,8 +17,8 @@
           {{#if @root.isOwner}}
           <div class="eem-carta-acoes">
             <span class="eem-espaco"></span>
-            {{#if h.ataque}}<button type="button" class="eem-btn ouro-p" data-action="attackRoll" data-tooltip="Rolar Ataque (1d12 + Ataque)"><i class="fas fa-dice-d12"></i> Atacar</button>{{/if}}
-            <button type="button" class="eem-btn verde" data-action="eemChat" data-tooltip="Mostrar a habilidade no chat"><i class="fas fa-comment"></i> Ao chat</button>
+            <button type="button" class="eem-btn ouro-p eem-btn-icone" data-action="eemChat" data-tooltip="Mostrar a habilidade no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
+            {{#if h.ataque}}<button type="button" class="eem-btn verde eem-btn-icone" data-action="attackRoll" data-tooltip="Rolar Ataque (1d12 + Ataque)" aria-label="Atacar"><i class="fas fa-dice-d12"></i></button>{{/if}}
           </div>
           {{/if}}
         </div>
@@ -30,7 +30,7 @@
   <div class="eem-blocos-adv">
     {{#each aba.blocos as |b|}}
       <article class="eem-bloco-adv {{b.classe}}" data-aba="{{@root.tab.id}}" data-bloco="{{b.i}}">
-        <h3><span>{{b.titulo}}</span>{{#if @root.isOwner}}<button type="button" class="eem-btn verde eem-bloco-chat" data-action="eemBlocoChat" data-tooltip="Mostrar no chat"><i class="fas fa-comment"></i> Ao chat</button>{{/if}}</h3>
+        <h3><span>{{b.titulo}}</span>{{#if @root.isOwner}}<button type="button" class="eem-btn ouro-p eem-btn-icone eem-bloco-chat" data-action="eemBlocoChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}</h3>
         <div class="eem-bloco-txt">{{{b.html}}}</div>
       </article>
     {{/each}}

@@ -3,6 +3,34 @@ import { ID, PATREON, ATRIBUTOS, SKILLS, CONDICOES, DESCRICOES, estado, tpl, pat
 
 // Automação vem do módulo do Patreon (se ativo); sem ele, as cartas só mostram o texto.
 const autoDe = (item) => patreon()?.autoDe?.(item) ?? null
+// Textos que o sistema deixou fixos em inglês nos modelos (não passam pela tradução).
+const FIXOS = { 'Treasure Hunting': 'Caça ao Tesouro', 'Trait Type': 'Tipo de Traço' }
+function traduzirFixos(el) {
+  const it = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n = it.nextNode(); n; n = it.nextNode()) {
+    const t = n.nodeValue.trim()
+    if (FIXOS[t]) n.nodeValue = n.nodeValue.replace(t, FIXOS[t])
+  }
+}
+
+// Aviso no chat de ajuste feito à mão. Cliques seguidos no mesmo recurso viram uma mensagem só.
+const pendentes = new Map()
+function avisarAjuste(actor, chave, nome, antes, depois) {
+  const id = `${actor.id}.${chave}`
+  const p = pendentes.get(id)
+  if (p) clearTimeout(p.t)
+  const ini = p?.antes ?? antes
+  const t = setTimeout(() => {
+    pendentes.delete(id)
+    const quem = game.user.isGM ? 'O Mestre' : game.user.name
+    ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="eem-ajuste"><i class="fas fa-hand"></i> <strong>Ajuste manual</strong> · ${quem}<br>${foundry.utils.escapeHTML(nome)}: ${ini} → ${depois}</div>`,
+    })
+  }, 1200)
+  pendentes.set(id, { t, antes: ini })
+}
+
 const usosRestantes = (item) => patreon()?.usosRestantes?.(item) ?? null
 const LIMITE_PADRAO = { sessao: 1, sessao2: 2, combate: 1, combate2: 2, cada_sessao: 1 }
 const ROTULO_PADRAO = { sessao: 'Uma vez por sessão', sessao2: 'Duas vezes por sessão', combate: 'Uma vez por Combate', combate2: 'Duas vezes por Combate', cada_sessao: 'A cada sessão' }
@@ -89,6 +117,7 @@ export function carta(item, dados) {
     temAcao,
     esgotado: resta === 0,
     pips: Array.from({ length: lim }, (_, i) => ({ cheio: i < resta })),
+    escopo: a?.uso?.startsWith('combate') ? 'combate' : 'sessao',
     resta: resta === null ? '' : `${resta}/${lim}`,
     teste: a?.teste ? [a.teste].flat().map((p) => SKILLS[p] ?? p).join(' ou ') : '',
     ataque: !!a?.ataque,
@@ -116,6 +145,7 @@ function criarClasse(Base) {
         eemAbrir: FichaIlustrada.#abrir,
         eemTexto: FichaIlustrada.#texto,
         eemChat: FichaIlustrada.#aoChat,
+        eemUso: FichaIlustrada.#ajustarUso,
         eemPM: FichaIlustrada.#ganharPM,
         eemNivel: function () { patreon()?.subirNivel?.(this.document) },
       },
@@ -198,6 +228,7 @@ function criarClasse(Base) {
       this.element.dataset.theme = 'default'
       this.#aplicarFiltro()
       this.#iconesInventario()
+      traduzirFixos(this.element)
     }
 
     /** Ícones nos itens das abas que vêm do sistema (Inventário). */
@@ -228,7 +259,11 @@ function criarClasse(Base) {
       event.preventDefault()
       const c = this.document.system.courage
       const delta = parseInt(target.dataset.delta) * (event.shiftKey ? 5 : 1)
-      await this.document.update({ 'system.courage.value': Math.clamp((c.value ?? 0) + delta, 0, c.max ?? 99) })
+      const antes = c.value ?? 0
+      const depois = Math.clamp(antes + delta, 0, c.max ?? 99)
+      if (depois === antes) return
+      await this.document.update({ 'system.courage.value': depois })
+      avisarAjuste(this.document, 'coragem', 'Coragem', antes, `${depois}/${c.max ?? '?'}`)
     }
 
     static async #condicao(event, target) {
@@ -275,7 +310,31 @@ function criarClasse(Base) {
     static async #ganharPM(event, _t) {
       event.preventDefault()
       const qp = this.document.system.qp
-      await this.document.update({ 'system.qp.value': Math.min((qp.value ?? 0) + 1, qp.max ?? 99) })
+      const antes = qp.value ?? 0
+      const depois = Math.min(antes + 1, qp.max ?? 99)
+      if (depois === antes) return
+      await this.document.update({ 'system.qp.value': depois })
+      avisarAjuste(this.document, 'pm', 'Pontos de Missão', antes, `${depois}/${qp.max ?? '?'}`)
+    }
+
+    /**
+     * Ajuste à mão dos usos de uma Habilidade (ex.: o jogador clicou em Usar sem querer).
+     * Clicar numa bolinha cheia deixa só as anteriores cheias; numa vazia, enche até ela.
+     */
+    static async #ajustarUso(event, target) {
+      event.preventDefault()
+      const item = this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+      const lim = target.parentElement.querySelectorAll('.eem-pip').length
+      if (!item || !lim) return
+      const resta = usosRestantes(item) ?? 0
+      const i = Number(target.dataset.i)
+      const nova = target.classList.contains('cheio') ? i : i + 1
+      if (nova === resta) return
+      const k = autoDe(item)?.uso?.startsWith('combate') ? 'combate' : 'sessao'
+      const usos = foundry.utils.deepClone(item.flags?.[PATREON]?.usos ?? {})
+      usos[k] = Math.max(0, lim - nova)
+      await item.update({ [`flags.${PATREON}.usos`]: usos })
+      avisarAjuste(this.document, `uso.${item.id}`, item.name, `${resta}/${lim}`, `${nova}/${lim} usos`)
     }
   }
 }
