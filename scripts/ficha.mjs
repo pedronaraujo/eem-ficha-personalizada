@@ -229,6 +229,11 @@ function criarClasse(Base) {
       this.#aplicarFiltro()
       this.#iconesInventario()
       traduzirFixos(this.element)
+      // O sistema só põe moldura em Ideais, Defeitos e Notas; Biografia, Missão Pessoal e Relacionamentos ficavam brancos.
+      this.element.querySelectorAll('.player-notes prose-mirror').forEach((pm) => {
+        const caixa = pm.closest('.player-notes .flexcol > div, .player-notes .flexrow > div')
+        if (caixa && !caixa.classList.contains('flexrow')) caixa.classList.add('bordered')
+      })
     }
 
     /** Ícones nos itens das abas que vêm do sistema (Inventário). */
