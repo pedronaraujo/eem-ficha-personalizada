@@ -1,4 +1,5 @@
 // Ficha ilustrada do personagem: estende a ficha do sistema e troca o visual (pergaminho, cartas com botão Usar).
+import { adicionarEquipamento } from './equipamento.mjs'
 import { ID, PATREON, ATRIBUTOS, SKILLS, CONDICOES, DESCRICOES, estado, tpl, patreon } from './util.mjs'
 
 // Automação vem do módulo do Patreon (se ativo); sem ele, as cartas só mostram o texto.
@@ -146,6 +147,7 @@ function criarClasse(Base) {
         eemTexto: FichaIlustrada.#texto,
         eemChat: FichaIlustrada.#aoChat,
         eemUso: FichaIlustrada.#ajustarUso,
+        addItem: FichaIlustrada.#adicionarItem,
         eemPM: FichaIlustrada.#ganharPM,
         eemNivel: function () { patreon()?.subirNivel?.(this.document) },
       },
@@ -274,6 +276,16 @@ function criarClasse(Base) {
     static async #condicao(event, target) {
       event.preventDefault()
       await this.document.toggleStatusEffect(target.dataset.status)
+    }
+
+    /** Equipamento: pergunta se cria um novo ou pega do compêndio. Os outros tipos, como o sistema faz. */
+    static async #adicionarItem(event, target) {
+      event.preventDefault()
+      const { itemType: tipo = 'gear', itemList, list } = target.dataset
+      if (tipo === 'gear') return adicionarEquipamento(this.document, itemList ?? list ?? 'carried')
+      if (!this.document.isOwner) return ui.notifications.warn(game.i18n.localize('EEM.notPermitted'))
+      const [item] = await this.document.createEmbeddedDocuments('Item', [{ name: game.i18n.format('EEM.newItem', { type: game.i18n.localize(`TYPES.Item.${tipo}`) }), type: tipo }])
+      item?.sheet.render(true)
     }
 
     static async #usar(event, target) {

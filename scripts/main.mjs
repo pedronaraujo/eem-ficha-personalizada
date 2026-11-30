@@ -1,4 +1,5 @@
 // Land of Eem — Fichas Personalizadas: ficha ilustrada de personagem e de adversário.
+import { adicionarEquipamento } from './equipamento.mjs'
 import { ID, estado, tpl, TEMPLATES, traduzirCondicoes } from './util.mjs'
 import { traduzirSistema } from './traducao.mjs'
 import { registrarFicha, CLASSE_FICHA } from './ficha.mjs'
@@ -41,7 +42,7 @@ async function carregarIcones() {
   } catch (err) { estado.icones = {}; console.warn(ID, err) }
 }
 
-const api = { registrarFicha, registrarFichaAdversario, aplicarPadrao, CLASSE_FICHA }
+const api = { registrarFicha, registrarFichaAdversario, aplicarPadrao, CLASSE_FICHA, adicionarEquipamento }
 globalThis.EemFicha = api
 
 Hooks.once('init', () => {
