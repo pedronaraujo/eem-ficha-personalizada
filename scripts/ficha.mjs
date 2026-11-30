@@ -115,6 +115,7 @@ function criarClasse(Base) {
         eemFiltro: FichaIlustrada.#filtro,
         eemAbrir: FichaIlustrada.#abrir,
         eemTexto: FichaIlustrada.#texto,
+        eemChat: FichaIlustrada.#aoChat,
         eemPM: FichaIlustrada.#ganharPM,
         eemNivel: function () { patreon()?.subirNivel?.(this.document) },
       },
@@ -250,6 +251,20 @@ function criarClasse(Base) {
     static #abrir(event, target) {
       event.preventDefault()
       this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)?.sheet?.render({ force: true })
+    }
+
+    /** Mostra a Habilidade/Benefício/Peculiaridade no chat com o cartão do sistema (respeita o modo de rolagem). */
+    static async #aoChat(event, target) {
+      event.preventDefault()
+      const item = this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+      if (!item) return
+      const content = await foundry.applications.handlebars.renderTemplate('systems/land-of-eem-rpg/templates/chat/item.hbs', { item })
+      const dados = { speaker: ChatMessage.getSpeaker({ actor: this.document }), content }
+      for (const [k, f] of [['messageMode', 'applyMode'], ['rollMode', 'applyRollMode']]) {
+        if (typeof ChatMessage[f] !== 'function') continue
+        try { ChatMessage[f](dados, game.settings.get('core', k)); break } catch { /* outro nome nesta versão */ }
+      }
+      await ChatMessage.create(dados)
     }
 
     static #texto(event, target) {

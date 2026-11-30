@@ -24,21 +24,24 @@
             {{#if h.uso}}<span class="eem-tag {{#if h.usoAtivo}}verde{{/if}}">{{h.uso}}</span>{{/if}}
           </div>
           <div class="eem-carta-txt" data-action="eemTexto">{{{h.texto}}}</div>
-          {{#if h.temAcao}}
           <div class="eem-carta-acoes">
+            {{#if h.temAcao}}
             <div class="eem-pips">
               {{#each h.pips as |u|}}<span class="eem-pip {{#if u.cheio}}cheio{{/if}}"></span>{{/each}}
               {{#if h.resta}}<span class="eem-apagado">{{h.resta}}</span>{{/if}}
               {{#if h.teste}}<span class="eem-apagado"><i class="fas fa-dice-d12"></i> {{h.teste}}</span>{{/if}}
               {{#if h.ataque}}<span class="eem-apagado"><i class="fas fa-dice-d12"></i> Ataque</span>{{/if}}
             </div>
+            {{else}}<span class="eem-espaco"></span>{{/if}}
             {{#if @root.isOwner}}
+            <button type="button" class="eem-btn {{#if h.temAcao}}ouro-p{{else}}verde{{/if}}" data-action="eemChat" data-tooltip="Mostrar no chat"><i class="fas fa-comment"></i>{{#unless h.temAcao}} Ao chat{{/unless}}</button>
+            {{#if h.temAcao}}
             <button type="button" class="eem-btn {{#if h.esgotado}}esgotado{{else}}verde{{/if}}" data-action="eemUsar" data-tooltip="Usar (Shift: sem diálogo)">
               {{#if h.esgotado}}Esgotada{{else}}<i class="fas fa-play"></i> Usar{{/if}}
             </button>
             {{/if}}
+            {{/if}}
           </div>
-          {{/if}}
         </div>
       </article>
     {{/each}}

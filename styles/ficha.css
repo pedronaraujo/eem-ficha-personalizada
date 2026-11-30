@@ -222,7 +222,7 @@
 .eem-adversario .eem-carta-adv .eem-carta-arte img { width: 64px; height: 64px; }
 .eem-adversario .eem-carta-adv .eem-carta-nome { cursor: default; }
 .eem-adversario .eem-carta-adv.inativa { opacity: .55; }
-.eem-adversario .eem-btn.ouro-p { background: var(--ei-amarelo); }
+.eem-ilustrada .eem-btn.ouro-p { background: var(--ei-amarelo); }
 .eem-adversario a.eem-dado-link, .eem-adversario a.eem-cond-link {
   display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 6px; font-weight: 800; white-space: nowrap; cursor: pointer;
 }
