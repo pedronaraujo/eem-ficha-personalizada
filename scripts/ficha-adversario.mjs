@@ -5,8 +5,8 @@ import { CLASSE_FICHA, DADOS, sinal, listaCondicoes, iconeDoItem } from './ficha
 
 export const CLASSE_ADV = 'eem-adversario'
 export const TIPOS = {
-  creature: { nome: 'Criatura', cor: '#2F5D4A' }, critter: { nome: 'Bicho', cor: '#9A5A1E' }, creeper: { nome: 'Rastejante', cor: '#5B3F7A' },
-  hero: { nome: 'Herói', cor: '#2E5A8A' }, fiend: { nome: 'Demônio', cor: '#8E2A1E' },
+  creature: { nome: 'Criatura', cor: '#2F5D4A' }, critter: { nome: 'Bicho', cor: '#B0331E' }, creeper: { nome: 'Rastejante', cor: '#5B3F7A' },
+  hero: { nome: 'Herói', cor: '#2E5A8A' }, fiend: { nome: 'Demônio', cor: '#7A1E40' },
 }
 export const CLASSES = { goon: { nome: 'Capanga', n: 1, sigla: 'Cp' }, bruiser: { nome: 'Bruto', n: 2, sigla: 'B' }, champion: { nome: 'Campeão', n: 3, sigla: 'Cm' } }
 const SIGLA = { Cp: 'goon', B: 'bruiser', Cm: 'champion' }

@@ -27,18 +27,16 @@
           <div class="eem-carta-acoes">
             {{#if h.temAcao}}
             <div class="eem-pips">
-              {{#each h.pips as |u|}}<span class="eem-pip {{#if u.cheio}}cheio{{/if}}"></span>{{/each}}
+              {{#each h.pips as |u|}}<span class="eem-pip {{#if u.cheio}}cheio{{/if}}" {{#if @root.isOwner}}data-action="eemUso" data-i="{{@index}}" data-tooltip="Ajustar usos à mão (avisa no chat)"{{/if}}></span>{{/each}}
               {{#if h.resta}}<span class="eem-apagado">{{h.resta}}</span>{{/if}}
               {{#if h.teste}}<span class="eem-apagado"><i class="fas fa-dice-d12"></i> {{h.teste}}</span>{{/if}}
               {{#if h.ataque}}<span class="eem-apagado"><i class="fas fa-dice-d12"></i> Ataque</span>{{/if}}
             </div>
             {{else}}<span class="eem-espaco"></span>{{/if}}
             {{#if @root.isOwner}}
-            <button type="button" class="eem-btn {{#if h.temAcao}}ouro-p{{else}}verde{{/if}}" data-action="eemChat" data-tooltip="Mostrar no chat"><i class="fas fa-comment"></i>{{#unless h.temAcao}} Ao chat{{/unless}}</button>
+            <button type="button" class="eem-btn ouro-p eem-btn-icone" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
             {{#if h.temAcao}}
-            <button type="button" class="eem-btn {{#if h.esgotado}}esgotado{{else}}verde{{/if}}" data-action="eemUsar" data-tooltip="Usar (Shift: sem diálogo)">
-              {{#if h.esgotado}}Esgotada{{else}}<i class="fas fa-play"></i> Usar{{/if}}
-            </button>
+            <button type="button" class="eem-btn eem-btn-icone {{#if h.esgotado}}esgotado{{else}}verde{{/if}}" data-action="eemUsar" data-tooltip="{{#if h.esgotado}}Esgotada (sem usos){{else}}Usar (Shift: sem diálogo){{/if}}" aria-label="Usar"><i class="fas fa-dice-d12"></i></button>
             {{/if}}
             {{/if}}
           </div>
