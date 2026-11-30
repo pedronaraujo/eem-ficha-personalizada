@@ -297,3 +297,6 @@
 .land-of-eem.sheet.eem-adversario .eem-cond { background: color-mix(in srgb, var(--ei-ouro) 55%, #fff); border-color: var(--ei-ouro-escuro); }
 .land-of-eem.sheet.eem-adversario .eem-cond.ativa { background: #B3452C; border-color: #5E1A0E; }
 .land-of-eem.sheet.eem-adversario .eem-tag.verde { background: var(--ei-bege); color: var(--ei-ouro-escuro); }
+.eem-ilustrada .window-content > .tab.eem-oculta { display: none !important; }
+.eem-adversario .eem-bloco-adv h3 .eem-bloco-chat { margin-left: auto; font-family: var(--ei-texto); font-size: 12px; font-weight: 700; padding: 2px 8px; flex: 0 0 auto; }
+.eem-chat-adv.perigo h3 { color: #B3452C; }

@@ -134,7 +134,7 @@ export function lerDescricao(html, classe) {
     }
   })
   // Vulnerabilidades em destaque logo depois das Habilidades; texto realçado também nos blocos de combate.
-  for (const a of ABAS) for (const b of abas[a].blocos) b.html = a === 'combate' ? realcar(b.html) : b.html
+  for (const a of ABAS) abas[a].blocos.forEach((b, i) => { b.i = i; b.bruto = b.html; if (a === 'combate') b.html = realcar(b.html) })
   for (const a of ABAS) abas[a].cheia = !!(abas[a].habilidades.length || abas[a].blocos.length)
   return { abas, faixa, fonte, habilidades: abas.combate.habilidades }
 }
@@ -179,6 +179,7 @@ function criarClasse(Base) {
         eemCondAlvo: FichaAdversarioIlustrada.#condicaoNoAlvo,
         eemRolar: FichaAdversarioIlustrada.#rolar,
         eemChat: FichaAdversarioIlustrada.#aoChat,
+        eemBlocoChat: FichaAdversarioIlustrada.#blocoAoChat,
         eemTexto: FichaAdversarioIlustrada.#texto,
       },
     }
@@ -221,12 +222,22 @@ function criarClasse(Base) {
         delete ctx.tabs[a]
       }
       this._eemHabs = ctx.eem.habilidades
+      this._eemAbas = ctx.eem.abas
       return ctx
+    }
+
+    /** O sistema acrescenta a aba de Efeitos (rótulo só em inglês): damos o nome em português. */
+    _getTabsConfig(group) {
+      const cfg = super._getTabsConfig(group)
+      for (const t of cfg?.tabs ?? []) if (t.id === 'effects') t.label = 'Efeitos'
+      return cfg
     }
 
     async _preparePartContext(partId, context, options) {
       context = await super._preparePartContext(partId, context, options)
-      if (context.tabs?.[partId]) context.tab = context.tabs[partId]
+      // O sistema reaproveita o mesmo objeto de contexto entre as partes: sem isto, uma aba escondida
+      // (ex.: Social vazia) herdava a aba anterior (Combate, ativa) e era desenhada por cima dela.
+      context.tab = context.tabs?.[partId] ?? { id: partId, group: 'sheet', cssClass: 'eem-oculta' }
       if (ABAS.includes(partId)) context.aba = context.eem.abas[partId]
       return context
     }
@@ -276,6 +287,21 @@ function criarClasse(Base) {
       if (!hab) return
       const corpo = hab.bruto.replace(/^<p[^>]*>\s*<strong class="ability">[\s\S]*?<\/strong>/i, '<p>')
       const content = `<div class="eem-chat-adv"><header><img src="${hab.img}" alt=""><div><h3>${esc(hab.nome)}</h3><small>${esc(this.document.name)}</small></div></header>${corpo}</div>`
+      await this._eemMandarAoChat(content)
+    }
+
+    /** Bloco passivo (Vulnerabilidades, Combate, Social, Vitória...) no chat. */
+    static async #blocoAoChat(event, target) {
+      event.preventDefault()
+      const el = target.closest('[data-bloco]')
+      const b = this._eemAbas?.[el?.dataset.aba]?.blocos?.[el?.dataset.bloco]
+      if (!b) return
+      const content = `<div class="eem-chat-adv ${b.classe}"><header><img src="${esc(this.document.img)}" alt=""><div><h3>${esc(b.titulo)}</h3><small>${esc(this.document.name)}</small></div></header>${b.bruto}</div>`
+      await this._eemMandarAoChat(content)
+    }
+
+    /** Cria a mensagem respeitando o modo de rolagem escolhido (público, só GM...). */
+    async _eemMandarAoChat(content) {
       const dados = { speaker: ChatMessage.getSpeaker({ actor: this.document }), content }
       for (const [k, f] of [['messageMode', 'applyMode'], ['rollMode', 'applyRollMode']]) {
         if (typeof ChatMessage[f] !== 'function') continue

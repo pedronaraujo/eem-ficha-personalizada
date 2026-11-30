@@ -188,7 +188,7 @@ function criarClasse(Base) {
 
     async _preparePartContext(partId, context, options) {
       context = await super._preparePartContext(partId, context, options)
-      if (context.tabs?.[partId]) context.tab = context.tabs[partId]
+      context.tab = context.tabs?.[partId] ?? { id: partId, group: 'sheet', cssClass: 'eem-oculta' }
       return context
     }
 
