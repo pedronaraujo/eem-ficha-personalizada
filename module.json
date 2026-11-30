@@ -2,7 +2,7 @@
   "id": "eem-ficha-personalizada",
   "title": "Land of Eem — Fichas Personalizadas",
   "description": "Ficha ilustrada em pergaminho para personagens e adversários de Land of Eem, com ícones desenhados, cartas de Habilidade e botões de rolagem. Nas configurações do módulo, escolha se ela é a ficha padrão. Com o módulo eem-patreon ativo, as cartas ganham o botão Usar e o Subir de Nível. Requer o sistema Land of Eem (Unofficial).",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "authors": [
     {
       "name": "Kachium"

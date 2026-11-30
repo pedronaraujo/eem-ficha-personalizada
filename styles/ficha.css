@@ -308,3 +308,21 @@
 .eem-adversario .eem-bloco-adv h3 .eem-bloco-chat.eem-btn-icone { width: 32px; min-width: 32px; min-height: 28px; font-size: 14px; }
 .eem-ilustrada .eem-pip[data-action] { cursor: pointer; }
 .eem-ilustrada .eem-pip[data-action]:hover { box-shadow: 0 0 0 2px rgba(201,150,46,.55); }
+
+/* ---------------------------------------------------------------- Escolher equipamento do compêndio */
+.eem-escolher-equip .window-content { padding: 10px; display: flex; flex-direction: column; }
+.eem-eq { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+.eem-eq-filtros { display: flex; gap: 6px; }
+.eem-eq-filtros input { flex: 2; }
+.eem-eq-filtros select { flex: 1; }
+.eem-eq-cab, .eem-eq-linha { display: grid; grid-template-columns: 32px 1fr 150px 50px 70px 34px; align-items: center; gap: 8px; }
+.eem-eq-cab { font-weight: 700; font-size: 12px; text-transform: uppercase; opacity: .75; padding: 0 6px; }
+.eem-eq-lista { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.eem-eq-linha { padding: 4px 6px; border-bottom: 1px solid rgba(127, 127, 127, .25); }
+.eem-eq-linha:hover { background: rgba(201, 150, 46, .15); }
+.eem-eq-linha img { width: 32px; height: 32px; border: none; object-fit: contain; }
+.eem-eq-nome { cursor: pointer; font-weight: 600; }
+.eem-eq-info { font-size: 13px; opacity: .85; }
+.eem-eq-cab .curta, .eem-eq-info.curta { text-align: center; }
+.eem-eq-pegar { width: 30px; height: 28px; padding: 0; line-height: 1; }
+.eem-eq-vazio, .eem-eq-mais { text-align: center; opacity: .7; padding: 12px; }
