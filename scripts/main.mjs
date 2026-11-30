@@ -1,5 +1,6 @@
 // Land of Eem — Fichas Personalizadas: ficha ilustrada de personagem e de adversário.
 import { ID, estado, tpl, TEMPLATES, traduzirCondicoes } from './util.mjs'
+import { traduzirSistema } from './traducao.mjs'
 import { registrarFicha, CLASSE_FICHA } from './ficha.mjs'
 import { registrarFichaAdversario } from './ficha-adversario.mjs'
 
@@ -53,13 +54,23 @@ Hooks.once('init', () => {
   })
   opcao('padraoPersonagem', 'Ficha ilustrada como padrão para personagens', 'personagem')
   opcao('padraoAdversario', 'Ficha ilustrada como padrão para adversários', 'adversário')
+  game.settings.register(ID, 'traduzirSistema', {
+    name: 'Textos do sistema em português',
+    hint: 'Traduz os textos do sistema Land of Eem que ainda estão em inglês (Inventário, Notas, Efeitos, Conflito, tipos de item...), com os termos do Livro Básico em português.',
+    scope: 'world', config: true, type: Boolean, default: true, requiresReload: true,
+  })
   registrarFichas()
   carregarIcones()
 })
 
 Hooks.once('setup', () => registrarFichas())
-// Textos das Condições do sistema em português (tooltip, chat e ficha do sistema também).
-Hooks.once('i18nInit', () => traduzirCondicoes())
+// Textos do sistema e das Condições em português (tooltip, chat e ficha do sistema também).
+Hooks.once('i18nInit', () => {
+  let traduzir = true
+  try { traduzir = game.settings.get(ID, 'traduzirSistema') } catch { /* configuração ainda não carregada */ }
+  if (traduzir) traduzirSistema()
+  traduzirCondicoes()
+})
 
 Hooks.once('ready', async () => {
   registrarFichas(true)

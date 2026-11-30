@@ -222,7 +222,7 @@
 .eem-adversario .eem-carta-adv .eem-carta-arte img { width: 64px; height: 64px; }
 .eem-adversario .eem-carta-adv .eem-carta-nome { cursor: default; }
 .eem-adversario .eem-carta-adv.inativa { opacity: .55; }
-.eem-adversario .eem-btn.ouro-p { background: var(--ei-amarelo); }
+.eem-ilustrada .eem-btn.ouro-p { background: var(--ei-amarelo); }
 .eem-adversario a.eem-dado-link, .eem-adversario a.eem-cond-link {
   display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 6px; font-weight: 800; white-space: nowrap; cursor: pointer;
 }
@@ -297,3 +297,6 @@
 .land-of-eem.sheet.eem-adversario .eem-cond { background: color-mix(in srgb, var(--ei-ouro) 55%, #fff); border-color: var(--ei-ouro-escuro); }
 .land-of-eem.sheet.eem-adversario .eem-cond.ativa { background: #B3452C; border-color: #5E1A0E; }
 .land-of-eem.sheet.eem-adversario .eem-tag.verde { background: var(--ei-bege); color: var(--ei-ouro-escuro); }
+.eem-ilustrada .window-content > .tab.eem-oculta { display: none !important; }
+.eem-adversario .eem-bloco-adv h3 .eem-bloco-chat { margin-left: auto; font-family: var(--ei-texto); font-size: 12px; font-weight: 700; padding: 2px 8px; flex: 0 0 auto; }
+.eem-chat-adv.perigo h3 { color: #B3452C; }
