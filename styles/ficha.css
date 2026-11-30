@@ -271,8 +271,8 @@
   --ei-anel: #EEF5E5; --ei-anel2: #8FB27F; --ei-aba: #3F6A3E; --ei-aba-ativa: #B9DA8F; --ei-amarelo: #C9E39A; --ei-tipo: #2F5D3A;
 }
 .land-of-eem.sheet.eem-adversario[data-eem-tipo="critter"] {
-  --ei-fundo: #F6DFCB; --ei-carta: #FFF4EA; --ei-carta2: #FBEADB; --ei-bege: #F0D0B4; --ei-ouro: #B0612C; --ei-ouro-claro: #E2AE86; --ei-ouro-escuro: #73391A;
-  --ei-anel: #FCEBDD; --ei-anel2: #D28E5E; --ei-aba: #96501F; --ei-aba-ativa: #F3B27A; --ei-amarelo: #F5BE88; --ei-tipo: #9A4A1C;
+  --ei-fundo: #F7D2C6; --ei-carta: #FFF1EC; --ei-carta2: #FCE3DA; --ei-bege: #F2C0B0; --ei-ouro: #C0402A; --ei-ouro-claro: #E89A87; --ei-ouro-escuro: #7A1F12;
+  --ei-anel: #FDE8E1; --ei-anel2: #DA7A64; --ei-aba: #A8331F; --ei-aba-ativa: #F59A84; --ei-amarelo: #F7AE9C; --ei-tipo: #B0331E;
 }
 .land-of-eem.sheet.eem-adversario[data-eem-tipo="creeper"] {
   --ei-fundo: #E9E0F1; --ei-carta: #FAF6FD; --ei-carta2: #F1EAF8; --ei-bege: #DDD0EA; --ei-ouro: #76569A; --ei-ouro-claro: #C2ACD8; --ei-ouro-escuro: #45286A;
@@ -283,8 +283,8 @@
   --ei-anel: #EEF3F9; --ei-anel2: #8AA6C6; --ei-aba: #3C5D84; --ei-aba-ativa: #B5CDEA; --ei-amarelo: #C1D6EE; --ei-tipo: #2E5A8A;
 }
 .land-of-eem.sheet.eem-adversario[data-eem-tipo="fiend"] {
-  --ei-fundo: #F3DCD8; --ei-carta: #FDF3F1; --ei-carta2: #F8E6E2; --ei-bege: #EDCBC4; --ei-ouro: #9A3A2C; --ei-ouro-claro: #DB9C90; --ei-ouro-escuro: #5E1A0E;
-  --ei-anel: #FAEBE8; --ei-anel2: #C47668; --ei-aba: #7E2A1E; --ei-aba-ativa: #EFA394; --ei-amarelo: #F2B3A6; --ei-tipo: #8E2A1E;
+  --ei-fundo: #EED8E0; --ei-carta: #FBF1F5; --ei-carta2: #F5E3EA; --ei-bege: #E6C3D0; --ei-ouro: #8A2A4E; --ei-ouro-claro: #CF93AA; --ei-ouro-escuro: #4E1028;
+  --ei-anel: #F8E9EF; --ei-anel2: #B56A88; --ei-aba: #6E1E3C; --ei-aba-ativa: #E8A3BD; --ei-amarelo: #EEB4C8; --ei-tipo: #7A1E40;
 }
 .land-of-eem.sheet.eem-adversario .window-content { background: var(--ei-fundo) !important; }
 .land-of-eem.sheet.eem-adversario .window-content::before,
@@ -302,7 +302,7 @@
 .eem-chat-adv.perigo h3 { color: #B3452C; }
 /* Botões só com ícone nas cartas: Ao chat (balão amarelo) e Usar/Atacar (d12 verde). */
 .eem-ilustrada .eem-btn.eem-btn-icone { width: 40px; min-width: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
-.eem-ilustrada .eem-btn.ouro-p.eem-btn-icone { color: var(--ei-tinta); }
+.eem-ilustrada .eem-btn.ouro-p.eem-btn-icone { background: #F2C14E; border-color: #A97A2A; color: #4A2E10; }
 .eem-ilustrada .eem-btn.verde.eem-btn-icone { color: #fff; }
 .eem-ilustrada .eem-btn.eem-btn-icone i { margin: 0; }
 .eem-adversario .eem-bloco-adv h3 .eem-bloco-chat.eem-btn-icone { width: 32px; min-width: 32px; min-height: 28px; font-size: 14px; }
