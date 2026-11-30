@@ -1,0 +1,47 @@
+{
+  "id": "eem-ficha-personalizada",
+  "title": "Land of Eem — Fichas Personalizadas",
+  "description": "Ficha ilustrada em pergaminho para personagens e adversários de Land of Eem, com ícones desenhados, cartas de Habilidade e botões de rolagem. Nas configurações do módulo, escolha se ela é a ficha padrão. Com o módulo eem-patreon ativo, as cartas ganham o botão Usar e o Subir de Nível. Requer o sistema Land of Eem (Unofficial).",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "Kachium"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "land-of-eem-rpg",
+        "type": "system",
+        "compatibility": {
+          "minimum": "2.2.0"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "eem-patreon",
+        "type": "module",
+        "reason": "Botão Usar, marcadores de uso, Subir de Nível e arte das classes nas cartas da ficha."
+      },
+      {
+        "id": "eem-bestiario-ptbr",
+        "type": "module",
+        "reason": "A ficha de adversário separa em abas a descrição no formato do Bestiário."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/ficha.css"
+  ],
+  "url": "https://github.com/pedronaraujo/eem-ficha-personalizada",
+  "manifest": "https://raw.githubusercontent.com/pedronaraujo/eem-ficha-personalizada/main/module.json",
+  "download": "https://github.com/pedronaraujo/eem-ficha-personalizada/archive/refs/heads/main.zip"
+}
