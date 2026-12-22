@@ -1,6 +1,9 @@
 /* Livro de aventura: base visual comum aos módulos de Land of Eem.
    O mesmo arquivo vai em todos os módulos. Mude aqui e copie para os outros.
    Regra: contorno de tinta com base grossa = clicável. Informação não tem contorno. */
+/* Cada módulo de Eem leva uma cópia deste arquivo. A camada faz as regras próprias de cada módulo valerem
+   mais que a base, em qualquer ordem de carregamento. */
+@layer eem-base {
 @font-face { font-family: 'Sansita'; font-weight: 700; font-display: swap; src: url('../assets/fontes/sansita-latin-700-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Sansita'; font-weight: 800 900; font-display: swap; src: url('../assets/fontes/sansita-latin-800-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url('../assets/fontes/alegreya-sans-latin-400-normal.woff2') format('woff2'); }
@@ -9,7 +12,7 @@
 @font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url('../assets/fontes/alegreya-sans-latin-700-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Alegreya Sans'; font-weight: 800; font-display: swap; src: url('../assets/fontes/alegreya-sans-latin-800-normal.woff2') format('woff2'); }
 
-.eem-livro, .eem-pagina {
+.eem-livro, .eem-pagina, .eem-cartao {
   --capa: #1D5A55; --capa2: #174844; --luz: #CFE6DC; --papel: #FDF0D2; --folha: #FFFAEC; --areia: #F1DFB6;
   --tinta: #2E1B0E; --tinta2: #67492A; --gema: #F6BC36; --brasa: #CF3F27; --brasa2: #B4351F; --mata: #2C7A4B; --amora: #6A46A3; --ceu: #2B769B;
   --rosado: #FBD9C4; --linha: rgba(46, 27, 14, .18);
@@ -124,12 +127,16 @@
 .eem-livro .eem-chip img { width: 16px; height: 16px; }
 .eem-livro a.eem-chip:hover { background: var(--gema); color: var(--tinta); }
 .eem-livro :is(input[type=text], input[type=number], input[type=search], input:not([type]), select, textarea) {
-  background: #fff; border: 2px solid var(--tinta); border-radius: 10px; color: var(--tinta); font: 700 15.5px/1.2 var(--txt); height: 38px; padding: 0 11px; box-shadow: none; outline-offset: 0;
+  background: #fff; border: 2px solid var(--tinta); border-radius: 10px; color: var(--tinta); font: 700 15.5px/1.2 var(--txt); height: 38px; padding: 0 11px; box-shadow: none; outline-offset: 0; text-align: start; text-align-last: auto;
 }
-.eem-livro textarea { height: auto; padding: 8px 11px; font-weight: 500; }
+.eem-livro.eem-livro.eem-livro textarea { height: auto; padding: 8px 11px; font-weight: 500; }
 .eem-livro :is(input, textarea)::placeholder { color: #76614A; font-weight: 500; opacity: 1; }
 .eem-livro select option { background: #fff; color: var(--tinta); }
-.eem-livro input[type=checkbox], .eem-livro input[type=radio] { accent-color: var(--mata); --checkbox-checked-color: var(--mata); --checkbox-background-color: #fff; --checkbox-border-color: var(--tinta); --checkbox-checkmark-color: #fff; --radio-checked-color: var(--mata); }
+.eem-livro.eem-livro input:is([type=checkbox], [type=radio]) { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 2px solid var(--tinta); border-radius: 6px; background: #fff center / 100% no-repeat; box-shadow: none; cursor: pointer; }
+.eem-livro.eem-livro input[type=radio] { border-radius: 50%; }
+.eem-livro.eem-livro input:is([type=checkbox], [type=radio])::before, .eem-livro.eem-livro input:is([type=checkbox], [type=radio])::after { content: none; }
+.eem-livro.eem-livro input[type=checkbox]:checked { background-color: var(--mata); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.eem-livro.eem-livro input[type=radio]:checked { background-color: var(--mata); box-shadow: inset 0 0 0 3px #fff; }
 .eem-livro .eem-rot { font: 700 14.5px/1.2 var(--txt); color: var(--tinta2); display: block; margin-bottom: 4px; }
 .eem-livro .eem-seg { display: inline-flex; border: 2px solid var(--tinta); border-radius: 10px; overflow: hidden; background: var(--folha); flex: none; }
 .eem-livro .eem-seg > button { width: auto; border: 0; border-right: 2px solid var(--tinta); border-radius: 0; margin: 0; background: none; font: 700 15px/1 var(--txt); color: var(--tinta); height: 34px; min-height: 0; padding: 0 12px; box-shadow: none; cursor: pointer; }
@@ -146,6 +153,40 @@
 .eem-livro .eem-aviso { background: var(--rosado); border-radius: 14px; padding: 13px 15px; }
 .eem-livro .eem-vazio { text-align: center; padding: 34px 10px; font-size: 17px; color: var(--tinta2); }
 @media (prefers-reduced-motion: reduce) { .eem-livro *, .eem-pagina * { transition: none; } }
+
+/* escolha única como botões grudados: rótulos com o campo escondido */
+.eem-livro .eem-seg > label { position: relative; display: inline-flex; align-items: center; border-right: 2px solid var(--tinta); margin: 0; font: 700 15px/1 var(--txt); color: var(--tinta); height: 34px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+.eem-livro .eem-seg > label:last-child { border-right: 0; }
+.eem-livro .eem-seg > label:hover { background: var(--areia); }
+.eem-livro .eem-seg > label:has(:checked) { background: var(--tinta); color: #FFF3D6; }
+.eem-livro .eem-seg > label:has(:focus-visible) { box-shadow: inset 0 0 0 3px var(--ceu); }
+.eem-livro.eem-livro.eem-livro .eem-seg > label input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+/* opção com texto: a marcada ganha contorno */
+.eem-livro .eem-op { display: flex; align-items: flex-start; gap: 11px; padding: 10px 13px; margin: 0; border-radius: 12px; background: rgba(255, 255, 255, .5); border: 2.5px solid transparent; color: var(--tinta); font: 500 16px/1.32 var(--txt); cursor: pointer; }
+.eem-livro .eem-op:hover { background: rgba(255, 255, 255, .8); }
+.eem-livro .eem-op:has(:checked) { background: #fff; border-color: var(--tinta); }
+.eem-livro .eem-op input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; }
+.eem-livro .eem-marca { display: inline-flex; align-items: center; gap: 9px; margin: 0; font: 700 16px/1.2 var(--txt); color: var(--tinta); cursor: pointer; }
+.eem-livro .eem-marca input { flex: none; width: 20px; height: 20px; margin: 0; }
+.eem-livro .eem-ligar { color: var(--tinta); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-shadow: none; cursor: pointer; }
+/* passo com menos e mais */
+.eem-livro .eem-conta { display: flex; align-items: center; gap: 9px; }
+.eem-livro .eem-conta b { font: 800 25px/1 var(--tit); min-width: 28px; text-align: center; }
+
+/* ------------------------------------------------ perguntas (DialogV2) */
+.application.dialog.eem-livro > .window-content { padding: 0; display: flex; flex-direction: column; }
+.application.dialog.eem-livro .dialog-form { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; margin: 0; background: none; }
+.application.dialog.eem-livro .dialog-content { display: flex; flex-direction: column; gap: 11px; font: 500 16.5px/1.38 var(--txt); color: var(--tinta); padding: 0; background: none; }
+.application.dialog.eem-livro .dialog-content p { font: inherit; color: inherit; }
+.application.dialog.eem-livro .form-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin: 0; padding: 0; }
+.application.dialog.eem-livro .form-footer button {
+  flex: none; width: auto; height: auto; min-height: 38px; margin: 0; padding: 0 16px; font: 800 15.5px/1.05 var(--txt); color: var(--tinta); background: var(--folha); border: 2px solid var(--tinta); border-radius: 10px; box-shadow: 0 3px 0 var(--tinta); text-transform: none; text-shadow: none;
+}
+.application.dialog.eem-livro .form-footer button:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--tinta); }
+.application.dialog.eem-livro .form-footer button:is([data-action="ok"], [data-action="yes"], .default) { background: var(--mata); color: #fff; }
+.application.dialog.eem-livro .form-group { display: flex; align-items: center; gap: 10px; margin: 0; }
+.application.dialog.eem-livro .form-group > label { flex: 1; font-weight: 700; color: var(--tinta); }
+.application.dialog.eem-livro .form-group > :is(input, select) { flex: 1; }
 
 /* ------------------------------------------------ cartões do chat */
 .eem-cartao { background: var(--papel); border: 2.5px solid var(--tinta); border-radius: 12px; overflow: hidden; color: var(--tinta); font: 500 15.5px/1.36 var(--txt); }
@@ -165,7 +206,8 @@
 .eem-cartao > header small { display: block; font: 500 13.5px/1.2 var(--txt); color: inherit; opacity: 1; }
 .eem-cartao > .corpo { padding: 11px 12px 13px; }
 .eem-cartao > .corpo > * + * { margin-top: 8px; }
-.eem-cartao .corpo p { margin: 0 0 .4em; }
+.eem-cartao .corpo p { margin-block: 0 .4em; }
+.eem-cartao > .corpo > * + p { margin-top: 9px; }
 .eem-cartao .corpo p:last-child { margin-bottom: 0; }
 .eem-cartao .corpo :is(ul, ol) { margin: .3em 0; padding-left: 1.2em; }
 .eem-cartao .eem-botoes { display: flex; flex-wrap: wrap; gap: 9px; }
@@ -173,7 +215,8 @@
 .eem-cartao .eem-sub { color: var(--tinta2); font-size: 14px; }
 .eem-cartao a.content-link, .eem-cartao a.inline-roll { background: var(--areia); border: 0; border-radius: 6px; color: var(--tinta); font-weight: 700; padding: 1px 5px; }
 .eem-resultado { display: flex; align-items: baseline; gap: 12px; }
-.eem-resultado > b { font: 800 50px/1 var(--tit); }
+.eem-resultado > b { font: 800 50px/1 var(--tit); flex: none; white-space: nowrap; }
+.eem-cartao .eem-botoes a.content-link { align-self: center; padding: 6px 9px; border-radius: 9px; }
 /* régua do d12: as cinco faixas de resultado de um Teste */
 .eem-regua { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; align-items: end; }
 .eem-regua > span { height: 34px; border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font: 800 14px/1.1 var(--txt); color: var(--tinta); background: #E9CFC1; }
@@ -188,3 +231,12 @@
 .eem-regua > span.aqui:nth-child(4) { background: #6DAF6B; }
 .eem-regua > span.aqui:nth-child(5) { background: #1F6B40; color: #fff; }
 .eem-regua small { font-size: 12.5px; font-weight: 800; }
+
+.eem-cartao .eem-citado { font-style: italic; color: var(--tinta2); }
+.eem-cartao details > summary { cursor: pointer; font-weight: 700; color: var(--tinta2); }
+.eem-cartao .eem-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.eem-cartao .eem-tags > span { background: var(--areia); border-radius: 13px; padding: 3px 10px; font-weight: 700; font-size: 14px; }
+/* cartões antigos, já no chat antes do visual novo */
+.eem-cartao:not(.eem-pagina) { padding: 10px 12px; }
+.eem-cartao:not(.eem-pagina) h3 { margin: 0 0 .3em; border: 0; font: 800 19px/1.1 var(--tit); color: var(--tinta); }
+}
