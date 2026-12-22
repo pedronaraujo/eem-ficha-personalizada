@@ -2,7 +2,7 @@
 import { adicionarEquipamento } from './equipamento.mjs'
 import { ID, estado, tpl, TEMPLATES, traduzirCondicoes } from './util.mjs'
 import { traduzirSistema } from './traducao.mjs'
-import { registrarFicha, CLASSE_FICHA } from './ficha.mjs'
+import { registrarFicha, CLASSE_FICHA, iconeDoItem, imagemDoItem } from './ficha.mjs'
 import { registrarFichaAdversario } from './ficha-adversario.mjs'
 
 const SISTEMA = 'land-of-eem-rpg'
@@ -42,7 +42,7 @@ async function carregarIcones() {
   } catch (err) { estado.icones = {}; console.warn(ID, err) }
 }
 
-const api = { registrarFicha, registrarFichaAdversario, aplicarPadrao, CLASSE_FICHA, adicionarEquipamento }
+const api = { registrarFicha, registrarFichaAdversario, aplicarPadrao, CLASSE_FICHA, adicionarEquipamento, iconeDoItem, imagemDoItem }
 globalThis.EemFicha = api
 
 Hooks.once('init', () => {
