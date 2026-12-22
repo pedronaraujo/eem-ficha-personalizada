@@ -1,0 +1,51 @@
+<section class="tab eem-tab {{tab.id}} {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+  <div class="eem-lin quebra eem-barra-topo">
+    <h2>Inventário</h2>
+    <div class="eem-barra {{#unless eem.inv.cheio}}gema{{/unless}} eem-inv-barra"><i style="width: {{eem.inv.pct}}"></i></div>
+    <b>{{system.inventory.value}} de {{#if editable}}<input type="number" name="system.inventory.max" value="{{source.inventory.max}}" class="eem-num" aria-label="Espaços no máximo">{{else}}{{system.inventory.max}}{{/if}} espaços</b>
+    <span class="eem-esp"></span>
+    {{#if editable}}<label class="eem-lin junto">Caça ao Tesouro <input type="number" name="system.treasureHunting" value="{{source.treasureHunting}}" min="0" class="eem-num"></label>
+    {{else}}<button type="button" class="eem-bt g" {{#if isOwner}}data-action="treasureRoll"{{else}}disabled{{/if}}><i class="fas fa-gem"></i> Caça ao Tesouro {{eem.inv.caca}}</button>{{/if}}
+    {{#if isOwner}}<button type="button" class="eem-bt ic" data-action="addItem" data-item-type="gear" data-item-list="carried" data-tooltip="Adicionar equipamento" aria-label="Adicionar equipamento"><i class="fas fa-plus"></i></button>{{/if}}
+  </div>
+  {{#each eem.inv.listas as |l|}}
+    <h3>{{l.nome}}</h3>
+    <div class="inventoryList eem-itens" data-list="{{l.id}}">
+      {{#each l.itens as |i|}}
+        <div class="eem-item item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{i.id}}">
+          <div class="eem-lin">
+            <img class="eem-med m" src="{{i.img}}" alt="">
+            <div class="eem-esp"><a class="eem-forte" {{#if i.desc}}data-action="eemGaveta"{{else}}data-action="eemAbrir"{{/if}}>{{i.nome}}{{#if i.desc}} <i class="fas fa-caret-down"></i>{{/if}}</a><div class="eem-sub eem-peq">{{i.sub}}</div></div>
+            <span class="eem-sub eem-peq eem-forte">{{i.espacos}}</span>
+            {{#if @root.isOwner}}
+              {{#if i.uso}}<button type="button" class="eem-bt mini g" data-action="consumableRoll" data-item-id="{{i.id}}" data-tooltip="Rolar o Dado de Uso"><i class="fas fa-dice"></i> {{i.uso}}</button>{{/if}}
+              <button type="button" class="eem-bt mini" data-action="eemVestir">{{#if i.vestido}}Guardar{{else}}Equipar{{/if}}</button>
+              <button type="button" class="eem-bt mini ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
+            {{/if}}
+          </div>
+          {{#if i.desc}}<div class="eem-gaveta" {{#unless i.aberta}}hidden{{/unless}}>{{{i.desc}}}</div>{{/if}}
+        </div>
+      {{else}}<p class="eem-sub eem-solta">{{#if @root.isOwner}}Arraste um item para cá.{{else}}Nada aqui.{{/if}}</p>{{/each}}
+    </div>
+  {{/each}}
+  <div class="eem-duas">
+    <section>
+      <h3>Moedas</h3>
+      <div class="eem-moedeiro">
+        {{#each eem.inv.moedas as |m|}}
+          <div class="eem-lin"><input type="number" name="system.coins.{{m.id}}" value="{{m.valor}}" min="0" class="eem-num" aria-label="{{m.nome}}" {{#unless @root.isOwner}}disabled{{/unless}}><span class="eem-esp">{{m.nome}}</span>{{#if @root.isOwner}}<button type="button" class="eem-bt mini" data-action="currencyRoll" data-currency="{{m.id}}" data-tooltip="Gastar: rolar {{m.dado}}"><i class="fas fa-dice"></i> {{m.dado}}</button>{{/if}}</div>
+        {{/each}}
+      </div>
+    </section>
+    <section>
+      <div class="eem-lin"><h3 class="eem-esp">Componentes</h3>{{#if isOwner}}<button type="button" class="eem-bt mini ic" data-action="addItem" data-item-type="component" data-tooltip="Novo Componente" aria-label="Novo Componente"><i class="fas fa-plus"></i></button>{{/if}}</div>
+      <label class="eem-lin eem-materiais"><input type="number" name="system.crafting.materials" value="{{system.crafting.materials}}" min="0" class="eem-num" {{#unless isOwner}}disabled{{/unless}}> Materiais de Manufatura</label>
+      {{#each eem.inv.componentes as |c|}}
+        <div class="eem-componente item itemContextMenu draggable" data-item-id="{{c.id}}">
+          <div class="eem-lin"><img class="eem-med p" src="{{c.img}}" alt=""><a class="eem-esp eem-forte" data-action="eemAbrir">{{c.nome}}</a>
+          {{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="modifyItemQuantity" data-item-id="{{c.id}}" data-change="-1" aria-label="Gastar 1"><i class="fas fa-minus"></i></button>{{/if}}<b class="eem-qtd">{{c.qtd}}</b>{{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="modifyItemQuantity" data-item-id="{{c.id}}" data-change="+1" aria-label="Ganhar 1"><i class="fas fa-plus"></i></button>{{/if}}</div>
+        </div>
+      {{else}}<p class="eem-sub">Nenhum Componente.</p>{{/each}}
+    </section>
+  </div>
+</section>

@@ -1,53 +1,73 @@
 <section class="tab eem-tab {{tab.id}} {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
-  <div class="eem-filtros-linha">
-    {{#each eem.filtros as |f|}}
-      <button type="button" class="eem-filtro {{#if f.sel}}sel{{/if}}" data-action="eemFiltro" data-filtro="{{f.id}}">{{f.nome}} <small>{{f.n}}</small></button>
-    {{/each}}
-    <span class="eem-espaco"></span>
+  <div class="eem-cartas-todas" data-filtro="{{eem.filtro}}">
+  <div class="eem-lin quebra eem-barra-topo">
+    <h2 class="eem-esp">{{#if eem.prontas.length}}Prontas para usar{{else}}Habilidades{{/if}}</h2>
+    {{#if eem.cartas.length}}<div class="eem-seg">{{#each eem.filtros as |f|}}<button type="button" class="{{#if f.sel}}sel{{/if}}" data-action="eemFiltro" data-filtro="{{f.id}}" data-tooltip="{{f.n}}">{{f.nome}}</button>{{/each}}</div>{{/if}}
     {{#if isOwner}}
-      <a class="eem-mini" data-action="addItem" data-item-type="ability" data-tooltip="Nova Habilidade"><i class="fas fa-plus"></i> Habilidade</a>
-      <a class="eem-mini" data-action="addItem" data-item-type="perk" data-tooltip="Novo Benefício"><i class="fas fa-plus"></i> Benefício</a>
-      <a class="eem-mini" data-action="addItem" data-item-type="quirk" data-tooltip="Nova Peculiaridade"><i class="fas fa-plus"></i> Peculiaridade</a>
+    <div class="eem-novo">
+      <button type="button" class="eem-bt ic" data-action="eemMenuNovo" data-tooltip="Adicionar" aria-label="Adicionar"><i class="fas fa-plus"></i></button>
+      <div class="eem-menu" hidden>
+        <button type="button" class="eem-bt" data-action="addItem" data-item-type="ability">Habilidade</button>
+        <button type="button" class="eem-bt" data-action="addItem" data-item-type="perk">Benefício</button>
+        <button type="button" class="eem-bt" data-action="addItem" data-item-type="quirk">Peculiaridade</button>
+      </div>
+    </div>
     {{/if}}
   </div>
-  {{#if eem.cartas.length}}
-  <div class="eem-cartas" data-filtro="{{eem.filtro}}">
-    {{#each eem.cartas as |h|}}
-      <article class="eem-carta-hab item {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
-        <div class="eem-carta-arte itemContextMenu" data-item-id="{{h.id}}"><img src="{{h.img}}" alt=""></div>
-        <div class="eem-carta-corpo">
-          <div class="eem-carta-topo itemContextMenu" data-item-id="{{h.id}}">
-            <div>
-              <a class="eem-carta-nome" data-action="eemAbrir" data-tooltip="Abrir (botão direito: mais opções)">{{h.nome}}</a>
-              <div class="eem-carta-sub">{{h.sub}}</div>
-            </div>
-            {{#if h.uso}}<span class="eem-tag {{#if h.usoAtivo}}verde{{/if}}">{{h.uso}}</span>{{/if}}
+  {{#if eem.prontas.length}}
+  <div class="eem-prontas">
+    {{#each eem.prontas as |h|}}
+      <article class="eem-carta eem-hab item {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
+        <div class="eem-lin itemContextMenu" data-item-id="{{h.id}}">
+          <img class="eem-med" src="{{h.img}}" alt="">
+          <div class="eem-esp"><a class="eem-hab-nome" data-action="eemAbrir" data-tooltip="Abrir (botão direito: mais opções)">{{h.nome}}</a><div class="eem-sub eem-peq">{{h.sub}}</div></div>
+        </div>
+        <div class="eem-carta-txt" data-action="eemTexto">{{{h.texto}}}</div>
+        <div class="eem-lin">
+          <div class="eem-lin eem-pips eem-esp">
+            {{#each h.pips as |u|}}<span class="eem-pip {{#if u.cheio}}cheio{{/if}}" {{#if @root.isOwner}}data-action="eemUso" data-i="{{@index}}" data-tooltip="{{h.uso}}. Clique para ajustar à mão (avisa no chat)."{{/if}}></span>{{/each}}
+            <span class="eem-sub eem-peq">{{h.dica}}</span>
           </div>
-          <div class="eem-carta-txt" data-action="eemTexto">{{{h.texto}}}</div>
-          <div class="eem-carta-acoes">
-            {{#if h.temAcao}}
-            <div class="eem-pips">
-              {{#each h.pips as |u|}}<span class="eem-pip {{#if u.cheio}}cheio{{/if}}" {{#if @root.isOwner}}data-action="eemUso" data-i="{{@index}}" data-tooltip="Ajustar usos à mão (avisa no chat)"{{/if}}></span>{{/each}}
-              {{#if h.resta}}<span class="eem-apagado">{{h.resta}}</span>{{/if}}
-              {{#if h.teste}}<span class="eem-apagado"><i class="fas fa-dice-d12"></i> {{h.teste}}</span>{{/if}}
-              {{#if h.ataque}}<span class="eem-apagado"><i class="fas fa-dice-d12"></i> Ataque</span>{{/if}}
-            </div>
-            {{else}}<span class="eem-espaco"></span>{{/if}}
-            {{#if @root.isOwner}}
-            <button type="button" class="eem-btn ouro-p eem-btn-icone" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
-            {{#if h.temAcao}}
-            <button type="button" class="eem-btn eem-btn-icone {{#if h.esgotado}}esgotado{{else}}verde{{/if}}" data-action="eemUsar" data-tooltip="{{#if h.esgotado}}Esgotada (sem usos){{else}}Usar (Shift: sem diálogo){{/if}}" aria-label="Usar"><i class="fas fa-dice-d12"></i></button>
-            {{/if}}
-            {{/if}}
-          </div>
+          {{#if @root.isOwner}}
+          <button type="button" class="eem-bt ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
+          <button type="button" class="eem-bt v" data-action="eemUsar" data-tooltip="Shift: sem diálogo"><i class="fas fa-dice-d12"></i> Usar</button>
+          {{/if}}
         </div>
       </article>
     {{/each}}
   </div>
-  {{else}}
-    <div class="eem-vazio-ficha">
-      <p>{{#if eem.nivel0}}Personagem no nível 0. Suba para o Nível 1 para escolher classe, povo e o resto.{{else}}Nenhuma Habilidade ainda.{{/if}}</p>
-      {{#if eem.botoes}}{{#if eem.patreon}}<button type="button" class="eem-btn marrom grande" data-action="eemNivel"><i class="fas fa-arrow-up-right-dots"></i> Subir para o Nível 1</button>{{/if}}{{/if}}
-    </div>
   {{/if}}
+  {{#if eem.usadas.length}}
+  <div class="eem-usadas">
+    <span class="eem-tit">Já usada{{#if eem.usadas.[1]}}s{{/if}}</span>
+    <div class="eem-esp">
+    {{#each eem.usadas as |h|}}
+      <div class="eem-lin eem-usada item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
+        <img class="eem-med p" src="{{h.img}}" alt=""><a class="eem-forte" data-action="eemAbrir">{{h.nome}}</a><span class="eem-sub eem-peq eem-esp">{{h.volta}}</span>
+        <span class="eem-pips-ocultos" hidden>{{#each h.pips as |u|}}<i class="eem-pip"></i>{{/each}}</span>
+        {{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button><button type="button" class="eem-bt mini" data-action="eemDevolver" data-tooltip="Devolve um uso e avisa no chat"><i class="fas fa-rotate-left"></i> Devolver uso</button>{{/if}}
+      </div>
+    {{/each}}
+    </div>
+  </div>
+  {{/if}}
+  {{#if eem.sempre.length}}
+  {{#if eem.prontas.length}}<h2 class="eem-sempre-tit">Sempre valendo</h2>{{/if}}
+  <div class="eem-sempre">
+    {{#each eem.sempre as |h|}}
+      <div class="eem-passiva item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
+        <img class="eem-med p" src="{{h.img}}" alt="">
+        <div class="eem-esp"><a class="eem-forte" data-action="eemAbrir" data-tooltip="{{h.sub}}">{{h.nome}}</a><div class="eem-carta-txt curto" data-action="eemTexto">{{{h.texto}}}</div></div>
+        {{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}
+      </div>
+    {{/each}}
+  </div>
+  {{/if}}
+  {{#unless eem.cartas.length}}
+    <div class="eem-vazio">
+      <p>{{#if eem.nivel0}}Este personagem está no Nível 0. Suba para o Nível 1 para escolher classe, povo e o resto.{{else}}Nenhuma Habilidade ainda.{{/if}}</p>
+      {{#if eem.botoes}}{{#if eem.patreon}}<button type="button" class="eem-bt g gr" data-action="eemNivel"><i class="fas fa-arrow-up"></i> {{#if eem.nivel0}}Subir para o Nível 1{{else}}Subir de Nível{{/if}}</button>{{/if}}{{/if}}
+    </div>
+  {{/unless}}
+  </div>
 </section>

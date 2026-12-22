@@ -1,43 +1,30 @@
 <section class="tab eem-tab {{tab.id}} {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
-  {{#if aba.habilidades.length}}
-  <h3 class="eem-secao-titulo">Habilidades</h3>
-  <div class="eem-cartas">
+  {{#if (eq tab.id "combate")}}
+    <h2>O que pode fazer</h2>
     {{#each aba.habilidades as |h|}}
-      <article class="eem-carta-hab eem-carta-adv {{#if h.inativa}}inativa{{/if}}" data-hab="{{h.i}}">
-        <div class="eem-carta-arte"><img src="{{h.img}}" alt=""></div>
-        <div class="eem-carta-corpo">
-          <div class="eem-carta-topo">
-            <div>
-              <span class="eem-carta-nome">{{h.nome}}</span>
-              {{#if h.so}}<div class="eem-carta-sub">{{h.so}}{{#if h.inativa}} · não vale para esta classe{{/if}}</div>{{/if}}
-            </div>
-            {{#if h.freq}}<span class="eem-tag verde">{{h.freq}}</span>{{/if}}
-          </div>
-          <div class="eem-carta-txt" data-action="eemTexto">{{{h.texto}}}</div>
-          {{#if @root.isOwner}}
-          <div class="eem-carta-acoes">
-            <span class="eem-espaco"></span>
-            <button type="button" class="eem-btn ouro-p eem-btn-icone" data-action="eemChat" data-tooltip="Mostrar a habilidade no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
-            {{#if h.ataque}}<button type="button" class="eem-btn verde eem-btn-icone" data-action="attackRoll" data-tooltip="Rolar Ataque (1d12 + Ataque)" aria-label="Atacar"><i class="fas fa-dice-d12"></i></button>{{/if}}
-          </div>
-          {{/if}}
+      <article class="eem-carta eem-hab-adv {{#if h.inativa}}inativa{{/if}}" data-hab="{{h.i}}">
+        <img class="eem-med" src="{{h.img}}" alt="">
+        <div class="eem-esp">
+          <div class="eem-lin quebra"><h3>{{h.nome}}</h3>{{#if h.freq}}<span class="eem-chip">{{h.freq}}</span>{{/if}}{{#if h.so}}<span class="eem-sub eem-peq">{{h.so}}{{#if h.inativa}} (não vale para esta classe){{/if}}</span>{{/if}}</div>
+          <div class="eem-carta-txt solto">{{{h.texto}}}</div>
         </div>
+        {{#if @root.isOwner}}<div class="eem-lin">
+          <button type="button" class="eem-bt ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
+          {{#if h.ataque}}<button type="button" class="eem-bt v" data-action="attackRoll" data-tooltip="Rolar Ataque (1d12 {{@root.eem.ataque}})"><i class="fas fa-dice-d12"></i> Atacar</button>{{/if}}
+        </div>{{/if}}
       </article>
+    {{else}}
+      <div class="eem-vazio"><p>Nenhuma habilidade ainda. Escreva a descrição na fita Texto, com títulos como Habilidades, Combate e Social.</p></div>
     {{/each}}
-  </div>
+  {{else}}
+    <div class="eem-blocos">
+      {{#each aba.blocos as |b|}}
+        <article class="eem-bloco {{b.classe}}" data-aba="{{@root.tab.id}}" data-bloco="{{b.i}}">
+          <h3><span class="eem-esp">{{b.titulo}}</span>{{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="eemBlocoChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}</h3>
+          <div>{{{b.html}}}</div>
+        </article>
+      {{/each}}
+    </div>
+    {{#if eem.fonte}}<p class="eem-sub">{{eem.fonte}}</p>{{/if}}
   {{/if}}
-  {{#if aba.blocos.length}}
-  <div class="eem-blocos-adv">
-    {{#each aba.blocos as |b|}}
-      <article class="eem-bloco-adv {{b.classe}}" data-aba="{{@root.tab.id}}" data-bloco="{{b.i}}">
-        <h3><span>{{b.titulo}}</span>{{#if @root.isOwner}}<button type="button" class="eem-btn ouro-p eem-btn-icone eem-bloco-chat" data-action="eemBlocoChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}</h3>
-        <div class="eem-bloco-txt">{{{b.html}}}</div>
-      </article>
-    {{/each}}
-  </div>
-  {{/if}}
-  {{#unless aba.cheia}}
-    <div class="eem-vazio-ficha"><p>Nada aqui ainda. Escreva a descrição na aba Texto (use títulos como Habilidades, Combate, Social).</p></div>
-  {{/unless}}
-  {{#if (and (eq tab.id "sobre") eem.fonte)}}<p class="eem-dica">{{eem.fonte}}</p>{{/if}}
 </section>

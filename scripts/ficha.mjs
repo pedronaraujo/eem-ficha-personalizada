@@ -1,6 +1,7 @@
-// Ficha ilustrada do personagem: estende a ficha do sistema e troca o visual (pergaminho, cartas com botão Usar).
-import { adicionarEquipamento } from './equipamento.mjs'
-import { ID, PATREON, ATRIBUTOS, SKILLS, CONDICOES, DESCRICOES, estado, tpl, patreon } from './util.mjs'
+// Ficha ilustrada do personagem: estende a ficha do sistema e troca o visual (livro de aventura com fitas, cartas com botão Usar).
+import { adicionarEquipamento, rotulo } from './equipamento.mjs'
+import { comLivro } from './livro.mjs'
+import { ID, PATREON, ATRIBUTOS, SKILLS, CONDICOES, DESCRICOES, CUSTO_XP, estado, tpl, patreon } from './util.mjs'
 
 // Automação vem do módulo do Patreon (se ativo); sem ele, as cartas só mostram o texto.
 const autoDe = (item) => patreon()?.autoDe?.(item) ?? null
@@ -26,7 +27,7 @@ function avisarAjuste(actor, chave, nome, antes, depois) {
     const quem = game.user.isGM ? 'O Mestre' : game.user.name
     ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="eem-ajuste"><i class="fas fa-hand"></i> <strong>Ajuste manual</strong> · ${quem}<br>${foundry.utils.escapeHTML(nome)}: ${ini} → ${depois}</div>`,
+      content: `<div class="eem-pagina eem-cartao" data-cor="pergaminho"><header><img src="${estado.base}/assets/icones/aperto_mao.svg" alt=""><div><h3>Ajuste manual</h3><small>${foundry.utils.escapeHTML(quem)}</small></div></header><div class="corpo"><p>${foundry.utils.escapeHTML(nome)} foi de ${ini} para <strong>${depois}</strong>.</p></div></div>`,
     })
   }, 1200)
   pendentes.set(id, { t, antes: ini })
@@ -70,6 +71,23 @@ export function iconeDoItem(item) {
   return m ? `${estado.base}/assets/icones/${m}.svg` : null
 }
 
+/** Imagem do item no Inventário: a dele, senão o ícone desenhado. */
+export const imagemDoItem = (item) => {
+  if (item.img && !GENERICA.test(item.img)) return item.img
+  const tipo = item.type === 'gear' ? POR_TIPO.find(([re]) => re.test(item.system?.traitType ?? ''))?.[1] ?? 'mochila' : null
+  return iconeDoItem(item) ?? (tipo ? `${estado.base}/assets/icones/${tipo}.svg` : item.img)
+}
+/** Desenho para o equipamento sem ícone próprio, pelo tipo dele. */
+const POR_TIPO = [[/shield/i, 'escudo'], [/^armor/, 'armadura'], [/clothing/, 'roupa'], [/bladed/, 'espada'], [/blunt/, 'martelo'], [/polearm/, 'lanca'], [/ranged/, 'arco'], [/flexible/, 'chicote'],
+  [/alchem/, 'pocao'], [/consumable/, 'comida'], [/container/, 'saco'], [/tool/, 'chave_inglesa'], [/trinket/, 'amuleto']]
+const espacos = (v) => {
+  const n = Number(v) || 0
+  if (!n) return 'Sem espaço'
+  const t = n === 0.5 ? '½' : String(n).replace('.', ',')
+  return `${t} ${n > 1 ? 'espaços' : 'espaço'}`
+}
+const corDo = (v) => ((v ?? 0) > 0 ? 'mais' : (v ?? 0) < 0 ? 'menos' : 'zero')
+
 /** Imagem da carta: a do próprio item, senão o ícone desenhado, senão a arte da classe ou do povo de origem. */
 function arteDaCarta(item, dados) {
   if (item.img && !GENERICA.test(item.img)) return item.img
@@ -105,12 +123,12 @@ export function carta(item, dados) {
   const resta = usosRestantes(item)
   const lim = resta === null ? 0 : LIMITE[a.uso]
   const nivel = f.nivel ?? item.system?.level
-  const sub = [ROTULO_TIPO[tipo] ?? item.type, origem(item, dados), item.type === 'ability' && nivel ? `Nv ${nivel}` : null, f.grau ? `Grau ${f.grau}` : null]
+  const sub = [ROTULO_TIPO[tipo] ?? item.type, origem(item, dados), item.type === 'ability' && nivel ? `Nível ${nivel}` : null, f.grau ? `Grau ${f.grau}` : null]
   return {
     id: item.id,
     nome: item.name,
     img: arteDaCarta(item, dados),
-    sub: sub.filter(Boolean).join(' · '),
+    sub: sub.filter(Boolean).join(', '),
     filtro: FILTRO_DE[tipo] ?? 'hab',
     uso: a?.uso ? (ROTULO_USO[a.uso] ?? ROTULO_USO_EXTRA[a.uso] ?? a.uso) : (a?.passivo || !temAcao ? 'Passiva' : ''),
     usoAtivo: !!a?.uso,
@@ -122,6 +140,9 @@ export function carta(item, dados) {
     resta: resta === null ? '' : `${resta}/${lim}`,
     teste: a?.teste ? [a.teste].flat().map((p) => SKILLS[p] ?? p).join(' ou ') : '',
     ataque: !!a?.ataque,
+    dica: [a?.teste ? [a.teste].flat().map((p) => SKILLS[p] ?? p).join(' ou ') : (a?.ataque ? 'Ataque' : ''), resta !== null && lim > 1 ? `${resta} de ${lim}` : ''].filter(Boolean).join(', ')
+      || (a?.uso ? (ROTULO_USO[a.uso] ?? ROTULO_USO_EXTRA[a.uso] ?? '') : ''),
+    volta: a?.uso?.startsWith('combate') ? 'volta no próximo Combate' : 'volta na próxima sessão',
   }
 }
 
@@ -133,11 +154,11 @@ export function listaCondicoes(ativos) {
 
 /** Cria a classe da ficha a partir da ficha de personagem do sistema. */
 function criarClasse(Base) {
-  return class FichaIlustrada extends Base {
+  return class FichaIlustrada extends comLivro(Base) {
     static DEFAULT_OPTIONS = {
-      classes: [CLASSE_FICHA],
-      position: { width: 1180, height: 900 },
-      window: { resizable: true },
+      classes: ['eem-livro', CLASSE_FICHA],
+      position: { width: 1200, height: 916 },
+      window: { resizable: true, icon: 'fas fa-book-open' },
       actions: {
         eemCoragem: FichaIlustrada.#coragem,
         eemCondicao: FichaIlustrada.#condicao,
@@ -147,6 +168,11 @@ function criarClasse(Base) {
         eemTexto: FichaIlustrada.#texto,
         eemChat: FichaIlustrada.#aoChat,
         eemUso: FichaIlustrada.#ajustarUso,
+        eemDevolver: FichaIlustrada.#devolverUso,
+        eemMenuCond: function () { this._eemAbrirCond() },
+        eemMenuNovo: function (_ev, alvo) { const m = alvo.parentElement.querySelector('.eem-menu'); m.hidden = !m.hidden },
+        eemVestir: FichaIlustrada.#vestir,
+        eemGaveta: FichaIlustrada.#gaveta,
         addItem: FichaIlustrada.#adicionarItem,
         eemPM: FichaIlustrada.#ganharPM,
         eemNivel: function () { patreon()?.subirNivel?.(this.document) },
@@ -154,22 +180,21 @@ function criarClasse(Base) {
     }
 
     static PARTS = {
-      lateral: { template: tpl('ficha/lateral.hbs') },
-      cabecalho: { template: tpl('ficha/cabecalho.hbs') },
-      tabs: { template: tpl('ficha/abas.hbs') },
+      cabecalho: { template: tpl('ficha/cabecalho.hbs'), templates: [tpl('condicoes.hbs')] },
+      vitais: { template: tpl('vitais.hbs') },
+      lateral: { template: tpl('ficha/lateral.hbs'), scrollable: [''] },
       habilidades: { template: tpl('ficha/habilidades.hbs'), scrollable: [''] },
-      pericias: { template: tpl('ficha/pericias.hbs'), scrollable: [''] },
-      inventory: { template: 'systems/land-of-eem-rpg/templates/sheets/player/v2/inventory_tab.hbs', scrollable: [''] },
+      inventory: { template: tpl('ficha/inventario.hbs'), scrollable: [''] },
       notes: { template: 'systems/land-of-eem-rpg/templates/sheets/player/v2/notes_tab.hbs', scrollable: [''] },
       effects: { template: 'systems/land-of-eem-rpg/templates/sheets/player/v2/effects_tab.hbs', scrollable: [''] },
       rodape: { template: tpl('ficha/rodape.hbs') },
+      tabs: { template: tpl('ficha/abas.hbs') },
     }
 
     static TABS = {
       sheet: {
         tabs: [
           { id: 'habilidades', group: 'sheet', label: 'Habilidades' },
-          { id: 'pericias', group: 'sheet', label: 'Perícias' },
           { id: 'inventory', group: 'sheet', label: 'Inventário' },
           { id: 'notes', group: 'sheet', label: 'História' },
         ],
@@ -186,7 +211,6 @@ function criarClasse(Base) {
       const dados = p?.dados
       const itens = [...(ctx.abilities ?? []), ...(ctx.perks ?? []), ...(ctx.quirks ?? [])]
       const cartas = itens.map((i) => carta(i, dados))
-      cartas.sort((x, y) => (y.temAcao - x.temAcao) || 0)
       const contagem = Object.fromEntries(FILTROS.map((f) => [f.id, f.id === 'todas' ? cartas.length : cartas.filter((c) => c.filtro === f.id).length]))
       const cmax = Math.max(1, s.courage?.max ?? 1)
       const cval = s.courage?.value ?? 0
@@ -194,12 +218,26 @@ function criarClasse(Base) {
       const qval = s.qp?.value ?? 0
       const ativos = this.document.statuses
       const dado = DADOS[s.dreadDie] ?? DADOS.d4
+      const nivel0 = !!p?.classeDoAtor && !p.classeDoAtor(this.document)
+      const proximo = nivel0 ? 1 : (s.level ?? 1) + 1
+      const custoXp = CUSTO_XP[proximo] ?? 0
+      this._eemFitas(ctx.tabs)
       ctx.eem = {
+        base: estado.base,
         cartas,
+        prontas: cartas.filter((c) => c.temAcao && !c.esgotado),
+        usadas: cartas.filter((c) => c.temAcao && c.esgotado),
+        sempre: cartas.filter((c) => !c.temAcao),
+        inv: this._eemInventario(ctx),
+        menuCond: this._eemMenuCond,
+        condSistema: true,
+        condTexto: s.conditions ?? [],
+        temCoragem: true,
+        temDefesa: true,
         filtros: FILTROS.filter((f) => f.id === 'todas' || contagem[f.id]).map((f) => ({ ...f, n: contagem[f.id], sel: f.id === this._eemFiltro })),
         filtro: this._eemFiltro,
         coragemPct: `${Math.round(Math.clamp(cval / cmax, 0, 1) * 100)}%`,
-        pm: Array.from({ length: Math.max(qmax, qval) }, (_, i) => ({ n: i + 1, cheio: i < qval })),
+        pm: { moedas: Array.from({ length: Math.max(qmax, qval) }, (_, i) => ({ n: i + 1, cheio: i < qval })), faltam: qval < qmax },
         condicoes: listaCondicoes(ativos),
         dadoPavor: { contorno: dado[0], linhas: dado[1] },
         pavorTexto: [s.dreadDie, s.dreadMod ? `${s.dreadMod > 0 ? '+' : '−'}${Math.abs(s.dreadMod)}` : ''].join(''),
@@ -207,17 +245,47 @@ function criarClasse(Base) {
         defesa: sinal(s.defense),
         atributos: Object.entries(ATRIBUTOS).map(([id, at]) => ({
           id, nome: at.nome,
-          valor: s.attributes?.[id] ?? 0,
+          sinal: sinal(s.attributes?.[id]),
           fonte: ctx.source?.attributes?.[id] ?? 0,
-          pericias: at.pericias.map((p) => ({ id: p, nome: SKILLS[p], valor: sinal(s.skills?.[p]), fonte: ctx.source?.skills?.[p] ?? 0 })),
+          pericias: at.pericias.map((p) => ({ id: p, nome: SKILLS[p], valor: sinal(s.skills?.[p]), cor: corDo(s.skills?.[p]), fonte: ctx.source?.skills?.[p] ?? 0 })),
         })),
-        linha: [s.class, s.folk, s.homeland].filter(Boolean).join(' · '),
+        linha: [s.class, s.folk, s.homeland].filter(Boolean).join(', '),
         patreon: !!p?.subirNivel,
-        nivel0: !!p?.classeDoAtor && !p.classeDoAtor(this.document),
+        nivel0,
+        proximo,
+        custoXp,
+        podeSubir: nivel0 || (!!custoXp && (s.xp ?? 0) >= custoXp),
         botoes: this.document.isOwner,
       }
       return ctx
     }
+
+    /** Linhas do Inventário, Moedas e Componentes. */
+    _eemInventario(ctx) {
+      const s = this.document.system
+      const linha = (i) => ({
+        id: i.id, nome: i.name, img: imagemDoItem(i), vestido: !!i.system.worn,
+        sub: [rotulo(i.system.traitType), rotulo(i.system.cost)].filter(Boolean).join(', '),
+        espacos: espacos(i.system.slots), uso: i.system.usage || '',
+        desc: i.system.description ? (i.system.enrichedDescription ?? i.system.description) : '',
+        aberta: this._eemGavetas.has(i.id),
+      })
+      const max = Math.max(1, s.inventory?.max ?? 1)
+      const val = s.inventory?.value ?? 0
+      return {
+        pct: `${Math.round(Math.clamp(val / max, 0, 1) * 100)}%`,
+        cheio: val > max,
+        caca: sinal(s.treasureHunting),
+        listas: [
+          { id: 'worn', nome: 'Equipados', itens: (ctx.wornGear ?? []).map(linha) },
+          { id: 'carried', nome: 'Mochila', itens: (ctx.carriedGear ?? []).map(linha) },
+        ],
+        moedas: Object.entries(ctx.config?.coins ?? {}).map(([id, dado]) => ({ id, dado, nome: game.i18n.localize(`EEM.${id}`), valor: s.coins?.[id] ?? 0 })),
+        componentes: (ctx.system.components ?? []).map((c) => ({ id: c.id, nome: c.name, img: imagemDoItem(c), qtd: c.system.quantity ?? 0 })),
+      }
+    }
+
+    _eemGavetas = new Set()
 
     async _preparePartContext(partId, context, options) {
       context = await super._preparePartContext(partId, context, options)
@@ -227,9 +295,8 @@ function criarClasse(Base) {
 
     async _onRender(context, options) {
       await super._onRender(context, options)
-      this.element.dataset.theme = 'default'
       this.#aplicarFiltro()
-      this.#iconesInventario()
+      this.#medirTextos()
       traduzirFixos(this.element)
       // O sistema só põe moldura em Ideais, Defeitos e Notas; Biografia, Missão Pessoal e Relacionamentos ficavam brancos.
       this.element.querySelectorAll('.player-notes prose-mirror').forEach((pm) => {
@@ -238,25 +305,18 @@ function criarClasse(Base) {
       })
     }
 
-    /** Ícones nos itens das abas que vêm do sistema (Inventário). */
-    #iconesInventario() {
-      this.element.querySelectorAll('.window-content > .tab .item[data-item-id]:not(.eem-carta-hab)').forEach((el) => {
-        const h4 = el.querySelector('h4')
-        if (!h4 || h4.querySelector('.eem-icone-item')) return
-        const item = this.document.items.get(el.dataset.itemId)
-        if (!item) return
-        const src = (item.img && !GENERICA.test(item.img)) ? item.img : iconeDoItem(item)
-        if (!src) return
-        const img = document.createElement('img')
-        img.className = 'eem-icone-item'
-        img.src = src
-        img.alt = ''
-        h4.prepend(img)
-      })
+    /** Texto que já cabe inteiro não precisa do esmaecido nem do clique para abrir. */
+    #medirTextos() {
+      this.element.querySelectorAll('.eem-carta-txt').forEach((t) => { if (t.clientHeight) t.classList.toggle('cabe', t.scrollHeight <= t.clientHeight + 2) })
+    }
+
+    changeTab(...args) {
+      super.changeTab(...args)
+      if (this.element) this.#medirTextos()
     }
 
     #aplicarFiltro() {
-      const grade = this.element.querySelector('.eem-cartas')
+      const grade = this.element.querySelector('.eem-cartas-todas')
       if (!grade) return
       grade.dataset.filtro = this._eemFiltro
       this.element.querySelectorAll('[data-action="eemFiltro"]').forEach((b) => b.classList.toggle('sel', b.dataset.filtro === this._eemFiltro))
@@ -294,6 +354,22 @@ function criarClasse(Base) {
       if (item) await patreon()?.usarItem?.(item, { event })
     }
 
+    static async #vestir(event, target) {
+      event.preventDefault()
+      const item = this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+      await item?.update({ 'system.worn': !item.system.worn })
+    }
+
+    /** Abre e fecha a descrição de um item do Inventário. */
+    static #gaveta(event, target) {
+      event.preventDefault()
+      const linha = target.closest('[data-item-id]')
+      const g = linha?.querySelector('.eem-gaveta')
+      if (!g) return
+      g.hidden = !g.hidden
+      this._eemGavetas[g.hidden ? 'delete' : 'add'](linha.dataset.itemId)
+    }
+
     static #filtro(event, target) {
       event.preventDefault()
       this._eemFiltro = target.dataset.filtro
@@ -310,7 +386,9 @@ function criarClasse(Base) {
       event.preventDefault()
       const item = this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)
       if (!item) return
-      const content = await foundry.applications.handlebars.renderTemplate('systems/land-of-eem-rpg/templates/chat/item.hbs', { item })
+      const esc = foundry.utils.escapeHTML
+      const img = item.type === 'gear' || item.type === 'component' ? imagemDoItem(item) : arteDaCarta(item, patreon()?.dados)
+      const content = `<div class="eem-pagina eem-cartao" data-cor="pergaminho"><header><img src="${esc(img)}" alt=""><div><h3>${esc(item.name)}</h3><small>${esc(this.document.name)}</small></div></header><div class="corpo">${item.system.description || '<p>Sem descrição.</p>'}</div></div>`
       const dados = { speaker: ChatMessage.getSpeaker({ actor: this.document }), content }
       for (const [k, f] of [['messageMode', 'applyMode'], ['rollMode', 'applyRollMode']]) {
         if (typeof ChatMessage[f] !== 'function') continue
@@ -320,7 +398,7 @@ function criarClasse(Base) {
     }
 
     static #texto(event, target) {
-      if (event.target.closest('a[href], a.content-link, a.inline-roll, button')) return
+      if (event.target.closest('a, button')) return
       target.closest('.eem-carta-txt')?.classList.toggle('aberta')
     }
 
@@ -338,14 +416,24 @@ function criarClasse(Base) {
      * Ajuste à mão dos usos de uma Habilidade (ex.: o jogador clicou em Usar sem querer).
      * Clicar numa bolinha cheia deixa só as anteriores cheias; numa vazia, enche até ela.
      */
+    static async #devolverUso(event, target) {
+      event.preventDefault()
+      const item = this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+      const lim = item ? LIMITE[autoDe(item)?.uso] : 0
+      if (lim) await this.#gravarUsos(item, lim, Math.min(lim, (usosRestantes(item) ?? 0) + 1))
+    }
+
     static async #ajustarUso(event, target) {
       event.preventDefault()
       const item = this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)
       const lim = target.parentElement.querySelectorAll('.eem-pip').length
       if (!item || !lim) return
-      const resta = usosRestantes(item) ?? 0
       const i = Number(target.dataset.i)
-      const nova = target.classList.contains('cheio') ? i : i + 1
+      await this.#gravarUsos(item, lim, target.classList.contains('cheio') ? i : i + 1)
+    }
+
+    async #gravarUsos(item, lim, nova) {
+      const resta = usosRestantes(item) ?? 0
       if (nova === resta) return
       const k = autoDe(item)?.uso?.startsWith('combate') ? 'combate' : 'sessao'
       const usos = foundry.utils.deepClone(item.flags?.[PATREON]?.usos ?? {})

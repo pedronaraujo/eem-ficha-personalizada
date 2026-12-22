@@ -1,0 +1,20 @@
+<div class="eem-lin quebra eem-conds">
+  {{#each eem.palavras as |k|}}<a class="eem-chip folha" data-action="tagToChat" data-tag-type="keyword" data-tag-value="{{k}}" data-tooltip="Mostrar no chat">{{k}}</a>{{/each}}
+  {{#each eem.condicoes as |c|}}{{#if c.ativo}}
+    <button type="button" class="eem-chip cond" {{#if @root.isOwner}}data-action="eemCondicao"{{/if}} data-status="{{c.id}}" data-tooltip="<strong>{{c.nome}}</strong><br>{{c.desc}}{{#if @root.isOwner}}<br><em>Clique para tirar.</em>{{/if}}"><img src="{{c.img}}" alt=""> {{c.nome}}</button>
+  {{/if}}{{/each}}
+  {{#each eem.condTexto as |c|}}<span class="eem-chip cond">{{c}}</span>{{/each}}
+  {{#if isOwner}}
+    <button type="button" class="eem-bt mini" data-action="eemMenuCond" aria-expanded="{{#if eem.menuCond}}true{{else}}false{{/if}}"><i class="fas fa-plus"></i> Condição</button>
+    {{#if eem.gerirPalavras}}<button type="button" class="eem-bt mini ic" data-action="manageKeywords" data-tooltip="Editar palavras-chave" aria-label="Editar palavras-chave"><i class="fas fa-tag"></i></button>{{/if}}
+    <div class="eem-menu-cond" {{#unless eem.menuCond}}hidden{{/unless}}>
+      <div class="eem-lin"><h3>Condições</h3><span class="eem-esp"></span><button type="button" class="eem-bt mini ic" data-action="eemMenuCond" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+      <div class="eem-menu-grade">
+        {{#each eem.condicoes as |c|}}
+          <button type="button" class="eem-cond {{#if c.ativo}}ativa{{/if}}" data-action="eemCondicao" data-status="{{c.id}}" data-tooltip="{{c.desc}}" aria-pressed="{{#if c.ativo}}true{{else}}false{{/if}}"><img src="{{c.img}}" alt=""> {{c.nome}}</button>
+        {{/each}}
+      </div>
+      {{#if eem.condSistema}}<button type="button" class="eem-bt mini" data-action="modifyConditions">Outras condições</button>{{/if}}
+    </div>
+  {{/if}}
+</div>

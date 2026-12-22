@@ -86,8 +86,9 @@ export async function devBoot(base) {
     const txt = await (await fetch(`${base}/templates/${n}`)).text()
     Handlebars.registerPartial(tpl(n), Handlebars.compile(txt))
   }
-  if (!document.querySelector(`#${ID}-css`)) {
-    const l = document.createElement('link'); l.id = `${ID}-css`; l.rel = 'stylesheet'; l.href = `${base}/styles/ficha.css`
+  for (const n of ['eem-livro', 'ficha']) {
+    if (document.querySelector(`#${ID}-${n}`)) continue
+    const l = document.createElement('link'); l.id = `${ID}-${n}`; l.rel = 'stylesheet'; l.href = `${base}/styles/${n}.css`
     document.head.append(l)
   }
   await carregarIcones()
