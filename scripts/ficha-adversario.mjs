@@ -1,6 +1,7 @@
-// Ficha ilustrada do adversário: mesmo pergaminho da ficha de personagem, com a descrição do Bestiário
-// separada em cartas de Habilidade (com botões) e blocos de Combate, Social e Sobre.
+// Ficha ilustrada do adversário: mesmo livro da ficha de personagem, com a descrição do Bestiário
+// separada em Habilidades (com botões), Vulnerabilidades e táticas ao lado, e o resto na fita Sobre.
 import { ID, CONDICOES, DESCRICOES, estado, tpl } from './util.mjs'
+import { comLivro } from './livro.mjs'
 import { CLASSE_FICHA, DADOS, sinal, listaCondicoes, iconeDoItem } from './ficha.mjs'
 
 export const CLASSE_ADV = 'eem-adversario'
@@ -13,9 +14,11 @@ const SIGLA = { Cp: 'goon', B: 'bruiser', Cm: 'champion' }
 const COM_CORAGEM = ['creature', 'critter', 'hero', 'fiend']
 const COM_NEGOCIAR = ['creature', 'critter', 'fiend']
 // Em que aba vai cada seção (título <h3>) da descrição.
-const ABA_DA_SECAO = { habilidades: 'combate', vulnerabilidades: 'combate', combate: 'combate', social: 'social', vitoria: 'social', derrota: 'social', manufatura: 'sobre' }
+const ABA_DA_SECAO = { habilidades: 'combate', vulnerabilidades: 'combate', combate: 'combate', social: 'sobre', vitoria: 'sobre', derrota: 'sobre', manufatura: 'sobre' }
 const CLASSE_DA_SECAO = { vulnerabilidades: 'perigo', vitoria: 'bom', derrota: 'mau', manufatura: 'oficio' }
-export const ABAS = ['combate', 'social', 'sobre']
+const ICONE_DA_SECAO = { perigo: 'fa-heart-crack', mau: 'fa-heart-crack' }
+const TITULO_LATERAL = { combate: 'Como luta', derrota: 'Quando perde' }
+export const ABAS = ['combate', 'sobre']
 
 const semAcento = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
 const chave = (s) => semAcento(s).toLowerCase().trim()
@@ -54,9 +57,9 @@ export function realcar(html) {
 
 const FREQ = [
   [/uma vez a cada (\d+) rodadas/i, (m) => `A cada ${m[1]} rodadas`], [/a cada (\d+) rodadas/i, (m) => `A cada ${m[1]} rodadas`],
-  [/uma vez (?:a cada|por) rodada/i, () => '1× por rodada'], [/uma vez por combate/i, () => '1× por Combate'],
-  [/uma vez por conflito/i, () => '1× por Conflito'], [/uma vez por (?:cena|encontro)/i, () => '1× por cena'],
-  [/uma vez por (?:dia|sess[aã]o)/i, () => '1× por dia'], [/quando (?:é |for )?derrotad/i, () => 'Ao ser derrotado'],
+  [/uma vez (?:a cada|por) rodada/i, () => '1 vez por rodada'], [/uma vez por combate/i, () => '1 vez por Combate'],
+  [/uma vez por conflito/i, () => '1 vez por Conflito'], [/uma vez por (?:cena|encontro)/i, () => '1 vez por cena'],
+  [/uma vez por (?:dia|sess[aã]o)/i, () => '1 vez por dia'], [/quando (?:é |for )?derrotad/i, () => 'Ao ser derrotado'],
   [/no in[ií]cio de (?:um|cada) (?:conflito|combate)/i, () => 'Início do Conflito'],
 ]
 const frequencia = (txt) => { for (const [rx, f] of FREQ) { const m = txt.match(rx); if (m) return f(m) } return '' }
@@ -88,7 +91,7 @@ export function lerDescricao(html, classe) {
   let intro = partes[0]
   let faixa = '', fonte = ''
   intro = intro.replace(/<p>\s*<strong>N[ií]vel<\/strong>\s*([^<]*?)(?:·\s*<strong>Classes?<\/strong>\s*([^<]*))?<\/p>/i, (_m, n, c) => {
-    faixa = `Nível ${n.replace(/[\s·]+$/, '').trim()}`; if (c) faixa += ` · Classes ${c.trim()}`; return ''
+    faixa = n.replace(/[\s·]+$/, '').trim(); return ''
   })
   intro = intro.replace(/<p>\s*<em>((?:Besti[aá]rio|Bestiary|Livro|Core)[^<]*)<\/em>\s*<\/p>/i, (_m, f) => { fonte = f.trim(); return '' })
   if (partes.length === 1) {
@@ -97,11 +100,14 @@ export function lerDescricao(html, classe) {
     abas.sobre.blocos.push({ titulo: 'Sobre', html: intro, classe: 'lore' })
   }
   const habilidades = []
+  // Sem Vulnerabilidades, a Derrota sobe para o lado das Habilidades: é o que o Mestre procura no meio da luta.
+  const chaves = partes.filter((_p, i) => i % 2).map((t) => chave(textoPuro(t)))
+  const temVuln = chaves.includes('vulnerabilidades')
   for (let i = 1; i < partes.length; i += 2) {
     const titulo = textoPuro(partes[i])
     const corpo = partes[i + 1] ?? ''
     const k = chave(titulo)
-    const aba = ABA_DA_SECAO[k] ?? 'sobre'
+    const aba = k === 'derrota' && !temVuln ? 'combate' : (ABA_DA_SECAO[k] ?? 'sobre')
     if (k === 'habilidades') {
       let atual = null
       const soltos = []
@@ -117,7 +123,8 @@ export function lerDescricao(html, classe) {
       }
       if (soltos.length) abas.combate.blocos.unshift({ titulo, html: soltos.join(''), classe: '' })
     } else {
-      abas[aba].blocos.push({ titulo, html: corpo, classe: CLASSE_DA_SECAO[k] ?? '' })
+      const classe = CLASSE_DA_SECAO[k] ?? ''
+      abas[aba].blocos.push({ titulo: (aba === 'combate' && TITULO_LATERAL[k]) || titulo, html: corpo, classe, fa: ICONE_DA_SECAO[classe] ?? '' })
     }
   }
   abas.combate.habilidades = habilidades.map((h, i) => {
@@ -133,7 +140,8 @@ export function lerDescricao(html, classe) {
       inativa,
     }
   })
-  // Vulnerabilidades em destaque logo depois das Habilidades; texto realçado também nos blocos de combate.
+  abas.combate.blocos.sort((a, b) => (b.fa ? 1 : 0) - (a.fa ? 1 : 0))
+  // Vulnerabilidades em destaque ao lado das Habilidades; texto realçado também nos blocos de combate.
   for (const a of ABAS) abas[a].blocos.forEach((b, i) => { b.i = i; b.bruto = b.html; if (a === 'combate') b.html = realcar(b.html) })
   for (const a of ABAS) abas[a].cheia = !!(abas[a].habilidades.length || abas[a].blocos.length)
   return { abas, faixa, fonte, habilidades: abas.combate.habilidades }
@@ -162,17 +170,19 @@ export function contextoAdversario(s, { classe, ativos, descricao }) {
     palavras: s.keywords ?? [],
     condicoes: ativos,
     faixa: lido.faixa, fonte: lido.fonte,
+    aparece: /^\d+\s*[–-]\s*\d+$/.test(lido.faixa) ? `Aparece do ${lido.faixa.replace(/\s*[–-]\s*/, ' ao ')}` : '',
+    temBrio: tipo !== 'creeper',
     abas: lido.abas,
     habilidades: lido.habilidades,
   }
 }
 
 function criarClasse(Base) {
-  return class FichaAdversarioIlustrada extends Base {
+  return class FichaAdversarioIlustrada extends comLivro(Base) {
     static DEFAULT_OPTIONS = {
-      classes: [CLASSE_FICHA, CLASSE_ADV],
-      position: { width: 1040, height: 860 },
-      window: { resizable: true },
+      classes: ['eem-livro', CLASSE_FICHA, CLASSE_ADV],
+      position: { width: 1130, height: 830 },
+      window: { resizable: true, icon: 'fas fa-paw' },
       actions: {
         eemCoragem: FichaAdversarioIlustrada.#coragem,
         eemCondicao: FichaAdversarioIlustrada.#condicao,
@@ -180,26 +190,25 @@ function criarClasse(Base) {
         eemRolar: FichaAdversarioIlustrada.#rolar,
         eemChat: FichaAdversarioIlustrada.#aoChat,
         eemBlocoChat: FichaAdversarioIlustrada.#blocoAoChat,
-        eemTexto: FichaAdversarioIlustrada.#texto,
+        eemMenuCond: function () { this._eemAbrirCond() },
       },
     }
 
     static PARTS = {
-      lateral: { template: tpl('ficha-adv/lateral.hbs') },
-      cabecalho: { template: tpl('ficha-adv/cabecalho.hbs') },
-      tabs: { template: tpl('ficha/abas.hbs') },
+      cabecalho: { template: tpl('ficha-adv/cabecalho.hbs'), templates: [tpl('condicoes.hbs')] },
+      vitais: { template: tpl('vitais.hbs') },
+      lateral: { template: tpl('ficha-adv/lateral.hbs'), scrollable: [''] },
       combate: { template: tpl('ficha-adv/secoes.hbs'), scrollable: [''] },
-      social: { template: tpl('ficha-adv/secoes.hbs'), scrollable: [''] },
       sobre: { template: tpl('ficha-adv/secoes.hbs'), scrollable: [''] },
       main: { template: 'systems/land-of-eem-rpg/templates/sheets/adversary/v2/main_tab.hbs', scrollable: [''] },
       effects: { template: 'systems/land-of-eem-rpg/templates/sheets/player/v2/effects_tab.hbs', scrollable: [''] },
+      tabs: { template: tpl('ficha/abas.hbs') },
     }
 
     static TABS = {
       sheet: {
         tabs: [
           { id: 'combate', group: 'sheet', label: 'Combate' },
-          { id: 'social', group: 'sheet', label: 'Social' },
           { id: 'sobre', group: 'sheet', label: 'Sobre' },
           { id: 'main', group: 'sheet', label: 'Texto' },
         ],
@@ -216,7 +225,11 @@ function criarClasse(Base) {
         descricao: ctx.system.enrichedDescription ?? s.description,
       })
       ctx.eem.botoes = this.document.isOwner
-      // Abas sem conteúdo (ex.: bicho sem Social) somem da navegação.
+      ctx.eem.base = estado.base
+      ctx.eem.menuCond = this._eemMenuCond
+      ctx.eem.gerirPalavras = true
+      this._eemFitas(ctx.tabs)
+      // Abas sem conteúdo (ex.: sem texto em Sobre) somem da navegação.
       for (const a of ABAS) if (!ctx.eem.abas[a].cheia && a !== 'combate' && ctx.tabs?.[a]) {
         if (ctx.tabs[a].active) { this.tabGroups.sheet = 'combate'; ctx.tabs.combate.active = true; ctx.tabs.combate.cssClass = 'active' }
         delete ctx.tabs[a]
@@ -236,7 +249,7 @@ function criarClasse(Base) {
     async _preparePartContext(partId, context, options) {
       context = await super._preparePartContext(partId, context, options)
       // O sistema reaproveita o mesmo objeto de contexto entre as partes: sem isto, uma aba escondida
-      // (ex.: Social vazia) herdava a aba anterior (Combate, ativa) e era desenhada por cima dela.
+      // (ex.: Sobre vazia) herdava a aba anterior (Combate, ativa) e era desenhada por cima dela.
       context.tab = context.tabs?.[partId] ?? { id: partId, group: 'sheet', cssClass: 'eem-oculta' }
       if (ABAS.includes(partId)) context.aba = context.eem.abas[partId]
       return context
@@ -244,8 +257,7 @@ function criarClasse(Base) {
 
     async _onRender(context, options) {
       await super._onRender(context, options)
-      this.element.dataset.theme = 'default'
-      this.element.dataset.eemTipo = context.eem.tipo.id
+      this.element.dataset.capa = context.eem.tipo.id
     }
 
     static async #coragem(event, target) {
@@ -267,7 +279,7 @@ function criarClasse(Base) {
       const alvos = [...game.user.targets].map((t) => t.actor).filter(Boolean)
       if (!alvos.length) {
         const titulo = CONDICOES[id] ?? game.i18n.localize(`EEM.${id}`)
-        return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.document }), content: `<h4>${titulo}</h4>${DESCRICOES[id] ? `<p>${DESCRICOES[id]}</p>` : game.i18n.localize(`EEM.${id}Description`)}` })
+        return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.document }), content: this._eemCartao(CONFIG.statusEffects.find((e) => e.id === id)?.img ?? `${estado.base}/assets/icones/espiral.svg`, titulo, DESCRICOES[id] ? `<p>${DESCRICOES[id]}</p>` : game.i18n.localize(`EEM.${id}Description`)) })
       }
       for (const a of alvos) await a.toggleStatusEffect(id, { active: true })
       ui.notifications.info(`${CONDICOES[id] ?? id}: ${alvos.map((a) => a.name).join(', ')}`)
@@ -286,7 +298,7 @@ function criarClasse(Base) {
       const hab = this._eemHabs?.[target.closest('[data-hab]')?.dataset.hab]
       if (!hab) return
       const corpo = hab.bruto.replace(/^<p[^>]*>\s*<strong class="ability">[\s\S]*?<\/strong>/i, '<p>')
-      const content = `<div class="eem-chat-adv"><header><img src="${hab.img}" alt=""><div><h3>${esc(hab.nome)}</h3><small>${esc(this.document.name)}</small></div></header>${corpo}</div>`
+      const content = this._eemCartao(hab.img, hab.nome, corpo, hab.freq)
       await this._eemMandarAoChat(content)
     }
 
@@ -296,8 +308,12 @@ function criarClasse(Base) {
       const el = target.closest('[data-bloco]')
       const b = this._eemAbas?.[el?.dataset.aba]?.blocos?.[el?.dataset.bloco]
       if (!b) return
-      const content = `<div class="eem-chat-adv ${b.classe}"><header><img src="${esc(this.document.img)}" alt=""><div><h3>${esc(b.titulo)}</h3><small>${esc(this.document.name)}</small></div></header>${b.bruto}</div>`
+      const content = this._eemCartao(this.document.img, b.titulo, b.bruto)
       await this._eemMandarAoChat(content)
+    }
+
+    _eemCartao(img, titulo, corpo, freq = '') {
+      return `<div class="eem-pagina eem-cartao" data-cor="${esc(this.document.system.type || 'creature')}"><header><img src="${esc(img)}" alt=""><div><h3>${esc(titulo)}</h3><small>${esc([this.document.name, freq].filter(Boolean).join(', '))}</small></div></header><div class="corpo">${corpo}</div></div>`
     }
 
     /** Cria a mensagem respeitando o modo de rolagem escolhido (público, só GM...). */
@@ -308,11 +324,6 @@ function criarClasse(Base) {
         try { ChatMessage[f](dados, game.settings.get('core', k)); break } catch { /* configuração com outro nome nesta versão */ }
       }
       await ChatMessage.create(dados)
-    }
-
-    static #texto(event, target) {
-      if (event.target.closest('a[href], a.content-link, a.inline-roll, a[data-action], button')) return
-      target.closest('.eem-carta-txt')?.classList.toggle('aberta')
     }
   }
 }

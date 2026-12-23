@@ -1,0 +1,78 @@
+<section class="eem-vitais">
+  {{#if eem.temCoragem}}
+  <div class="eem-coragem">
+    <span class="eem-tit">Coragem</span>
+    <div class="eem-lin eem-coragem-valor">
+      <svg width="44" height="39" viewBox="0 0 30 27" aria-hidden="true"><path d="M15 25 C6 18 2 13 2 8 C2 4.5 4.8 2 8 2 C11 2 13.4 4 15 6.5 C16.6 4 19 2 22 2 C25.2 2 28 4.5 28 8 C28 13 24 18 15 25 Z" fill="#CF3F27" stroke="#2E1B0E" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 6.5 C8.8 5.5 10.5 5.6 11.5 6.6" stroke="#F9BDAE" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      {{#if editable}}
+        <input type="number" name="system.courage.value" value="{{system.courage.value}}" class="eem-num" aria-label="Coragem atual"> / <input type="number" name="system.courage.max" value="{{source.courage.max}}" class="eem-num" data-tooltip="Coragem máxima (base, sem bônus)">
+      {{else}}
+        <span class="eem-tit eem-grande">{{system.courage.value}}<small> / {{system.courage.max}}</small></span>
+      {{/if}}
+      {{#if (and eem.botoes eem.rolarCoragem)}}<button type="button" class="eem-bt mini ic" data-action="rollCourage" data-tooltip="Rolar a Coragem pelo Nível e pela Classe" aria-label="Rolar a Coragem"><i class="fas fa-dice"></i></button>{{/if}}
+    </div>
+    <div class="eem-lin">
+      {{#if eem.botoes}}<button type="button" class="eem-bt mini ic" data-action="eemCoragem" data-delta="-1" data-tooltip="Perder 1 de Coragem (Shift: 5)" aria-label="Perder Coragem"><i class="fas fa-minus"></i></button>{{/if}}
+      <div class="eem-barra eem-esp"><i style="width: {{eem.coragemPct}}"></i></div>
+      {{#if eem.botoes}}<button type="button" class="eem-bt mini ic" data-action="eemCoragem" data-delta="1" data-tooltip="Recuperar 1 de Coragem (Shift: 5)" aria-label="Recuperar Coragem"><i class="fas fa-plus"></i></button>{{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="eem-vital">
+    <span class="eem-tit">Ataque</span>
+    <svg width="58" height="40" viewBox="0 0 70 44" aria-hidden="true"><path d="M6 38 L46 12" stroke="#2E1B0E" stroke-width="10" stroke-linecap="round"/><path d="M6 38 L46 12" stroke="#A9682C" stroke-width="5" stroke-linecap="round"/><path d="M40 4 C52 2 64 8 66 20 C58 18 52 22 50 28 C46 22 42 14 40 4 Z" fill="#C3CBD3" stroke="#2E1B0E" stroke-width="3" stroke-linejoin="round"/></svg>
+    {{#if editable}}<input type="number" name="system.attack" value="{{source.attack}}" class="eem-num" data-tooltip="Ataque base">
+    {{else if isOwner}}<button type="button" class="eem-bt g mini" data-action="attackRoll" data-tooltip="Rolar Ataque (1d12 {{eem.ataque}})"><i class="fas fa-dice-d12"></i> {{eem.ataque}}</button>
+    {{else}}<span class="eem-tit">{{eem.ataque}}</span>{{/if}}
+  </div>
+
+  <div class="eem-vital">
+    <span class="eem-tit">Pavor</span>
+    <svg width="57" height="53" viewBox="0 0 54 50" role="img" aria-label="{{eem.pavorTexto}}"><path d="{{eem.dadoPavor.contorno}}" fill="#C9A9EA" stroke="#2E1B0E" stroke-width="3" stroke-linejoin="round"/><path d="{{eem.dadoPavor.linhas}}" fill="none" stroke="#2E1B0E" stroke-width="1.2" opacity=".28"/><text x="27" y="33" text-anchor="middle" class="eem-svg-num" font-size="16">{{system.dreadDie}}</text></svg>
+    {{#if editable}}<div class="eem-lin junto"><select name="system.dreadDie" aria-label="Dado de Pavor">{{selectOptions config.dreadDieOptions selected=source.dreadDie}}</select><input type="number" name="system.dreadMod" value="{{source.dreadMod}}" class="eem-num" data-tooltip="Bônus no Dado de Pavor"></div>
+    {{else if isOwner}}<button type="button" class="eem-bt g mini" data-action="dreadRoll" data-tooltip="Rolar o Dado de Pavor ({{eem.pavorTexto}})"><i class="fas fa-dice"></i> {{#if system.dreadMod}}{{eem.pavorTexto}}{{else}}Rolar{{/if}}</button>
+    {{else}}<span class="eem-tit">{{eem.pavorTexto}}</span>{{/if}}
+  </div>
+
+  {{#if eem.temDefesa}}
+  <div class="eem-vital">
+    <span class="eem-tit">Defesa</span>
+    <svg width="50" height="58" viewBox="0 0 62 72" role="img" aria-label="Defesa {{eem.defesa}}"><path d="M31 3 L58 12 C58 40 50 58 31 69 C12 58 4 40 4 12 Z" fill="#C3CBD3" stroke="#2E1B0E" stroke-width="3.5" stroke-linejoin="round"/><path d="M31 11 L50 18 C50 39 44 52 31 60 C18 52 12 39 12 18 Z" fill="#F1F4F6"/><text x="31" y="45" text-anchor="middle" class="eem-svg-num" font-size="23">{{eem.defesa}}</text></svg>
+    {{#if editable}}<input type="number" name="system.defense" value="{{source.defense}}" class="eem-num" data-tooltip="Defesa base">{{else}}<span class="eem-vago"></span>{{/if}}
+  </div>
+  <div class="eem-vital">
+    <span class="eem-tit">Bloqueio</span>
+    <svg width="50" height="58" viewBox="0 0 62 72" role="img" aria-label="Bloqueio {{system.block}}"><path d="M31 3 L58 12 C58 40 50 58 31 69 C12 58 4 40 4 12 Z" fill="#A9682C" stroke="#2E1B0E" stroke-width="3.5" stroke-linejoin="round"/><path d="M31 11 L50 18 C50 39 44 52 31 60 C18 52 12 39 12 18 Z" fill="#F1DDB4"/><text x="31" y="46" text-anchor="middle" class="eem-svg-num" font-size="27">{{system.block}}</text></svg>
+    {{#if editable}}<input type="number" name="system.block" value="{{source.block}}" class="eem-num" data-tooltip="Bloqueio base">{{else}}<span class="eem-vago"></span>{{/if}}
+  </div>
+  {{/if}}
+
+  {{#if eem.temBrio}}
+  <div class="eem-vital">
+    <span class="eem-tit">Brio</span>
+    <img class="eem-med" src="{{eem.base}}/assets/icones/fogo.svg" alt="">
+    {{#if editable}}<input type="number" name="system.skills.mettle" value="{{source.skills.mettle}}" class="eem-num" min="-3" max="3">
+    {{else if isOwner}}<button type="button" class="eem-bt g mini" data-action="mettleRoll" data-tooltip="Teste de Brio (1d12 {{eem.brio}})"><i class="fas fa-dice-d12"></i> {{eem.brio}}</button>
+    {{else}}<span class="eem-tit">{{eem.brio}}</span>{{/if}}
+  </div>
+  {{/if}}
+
+  {{#if eem.pm}}
+  <div class="eem-pm">
+    <span class="eem-tit">Pontos de Missão</span>
+    {{#if editable}}
+      <div class="eem-lin junto"><input type="number" name="system.qp.value" value="{{system.qp.value}}" class="eem-num" aria-label="Pontos de Missão atuais"> / <input type="number" name="system.qp.max" value="{{source.qp.max}}" class="eem-num" data-tooltip="Máximo"></div>
+    {{else}}
+      <div class="eem-moedas">
+        {{#each eem.pm.moedas as |p|}}
+          <button type="button" class="eem-moeda {{#if p.cheio}}cheia{{/if}}" {{#if @root.isOwner}}data-action="{{#if p.cheio}}spendQP{{else}}eemPM{{/if}}"{{/if}} data-tooltip="{{#if p.cheio}}Gastar 1 Ponto de Missão{{else}}Ganhar 1 Ponto de Missão{{/if}}" aria-label="Ponto de Missão {{p.n}}">
+            <svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19.5" stroke-width="3"/><path d="M22 10 L25.5 18 L34 18.6 L27.5 24 L29.6 32.4 L22 27.8 L14.4 32.4 L16.5 24 L10 18.6 L18.5 18 Z" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+        {{else}}<em class="eem-sub">Nenhum</em>{{/each}}
+      </div>
+      {{#if (and isOwner eem.pm.faltam)}}<button type="button" class="eem-bt mini" data-action="refreshQP" data-tooltip="Recarregar todos os Pontos de Missão"><i class="fas fa-rotate"></i> Recarregar</button>{{/if}}
+    {{/if}}
+  </div>
+  {{/if}}
+</section>

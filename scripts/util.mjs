@@ -5,7 +5,9 @@ export const PATREON = 'eem-patreon'
 /** Estado global: caminho base (muda no modo de teste) e os ícones desenhados. */
 export const estado = { base: `modules/${ID}`, icones: {}, dev: false }
 export const tpl = (nome) => `modules/${ID}/templates/${nome}`
-export const TEMPLATES = ['ficha/lateral.hbs', 'ficha/cabecalho.hbs', 'ficha/abas.hbs', 'ficha/habilidades.hbs', 'ficha/pericias.hbs', 'ficha/rodape.hbs',
+/** XP para chegar a cada Nível (Livro Básico). */
+export const CUSTO_XP = { 2: 4, 3: 8, 4: 12, 5: 16, 6: 20, 7: 25, 8: 35, 9: 45, 10: 60 }
+export const TEMPLATES = ['condicoes.hbs', 'vitais.hbs', 'ficha/lateral.hbs', 'ficha/cabecalho.hbs', 'ficha/abas.hbs', 'ficha/habilidades.hbs', 'ficha/inventario.hbs', 'ficha/rodape.hbs',
   'ficha-adv/lateral.hbs', 'ficha-adv/cabecalho.hbs', 'ficha-adv/secoes.hbs']
 
 /** API do módulo do Patreon, se estiver ativo (botão Usar, Subir de Nível, arte das classes). */
