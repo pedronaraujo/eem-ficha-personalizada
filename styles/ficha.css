@@ -223,3 +223,82 @@
   .eem-ilustrada .eem-topo-pag { flex-wrap: wrap; }
 }
 @container ficha (max-width: 1240px) { .land-of-eem.sheet.eem-ilustrada.eem-adversario > .window-content { grid-template-columns: minmax(0, 10fr) minmax(0, 13fr); } .eem-adversario .eem-vitais { margin-left: -60px; } }
+
+/* placas inteiras quando as colunas são estreitas */
+@container ficha (max-width: 1100px) {
+  .land-of-eem.sheet.eem-ilustrada > .window-content { grid-template-columns: 90px 316px minmax(0, 1fr); }
+  .eem-ilustrada .eem-postes { padding-inline: 0 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eem-ilustrada .eem-placa { font-size: 17px; letter-spacing: 0; border-right-width: 20px; }
+  .eem-ilustrada .e .eem-placa { border-right-width: 10px; border-left-width: 22px; }
+  .eem-ilustrada .eem-placa > b { font-size: 19px; min-width: 23px; }
+  .eem-ilustrada .eem-placa.t { font-size: 22px; }
+  .eem-ilustrada .eem-placa.t > b { font-size: 23px; }
+}
+
+/* ================================================================ Celular deitado: a ficha inteira rola */
+@container ficha (max-height: 590px) and (min-width: 761px) {
+  .land-of-eem.sheet.eem-ilustrada > .window-content { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c98a45 transparent; margin: 8px; padding: 12px 14px 10px 16px; grid-template-rows: auto auto 400px; }
+}
+
+/* ================================================================ Janela estreita (celular em pé): uma coluna */
+.land-of-eem.sheet.eem-ilustrada.eem-celular:not(.minimized, .minimizing, .maximizing) { min-width: 0; min-height: 0; }
+.application.eem-celular > .window-resize-handle { display: none; }
+.eem-ilustrada .eem-lugar-lateral { display: none; }
+@container ficha (max-width: 760px) {
+  .land-of-eem.sheet.eem-ilustrada:is(*, .eem-adversario) > .window-content { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); padding: 60px 14px 14px; }
+  .eem-ilustrada:is(*, .eem-adversario) :is(.eem-cabecalho, .eem-vitais, .eem-trilha, .eem-lateral) { grid-column: 1; }
+  .eem-ilustrada:is(*, .eem-adversario) > .window-content > .tab { grid-column: 1; grid-row: 4; }
+  .eem-ilustrada .eem-cabecalho { grid-row: 1; gap: 7px; padding: 0 6px 6px; }
+  .eem-ilustrada .eem-cabecalho > .eem-nome { margin-left: -2px; }
+  .eem-ilustrada .eem-nome-input { margin-top: 0; }
+  .eem-ilustrada .eem-mapa { font-size: 22px; }
+  .eem-ilustrada .eem-vitais { grid-row: 2; margin: 0; padding: 4px 2px 0; gap: 4px 0; flex-wrap: wrap; justify-content: space-around; }
+  .eem-adversario .eem-vitais { justify-content: center; gap: 4px 12px; }
+  .eem-ilustrada .eem-vitais .eem-obj { --lado: 56px; }
+  .eem-ilustrada .eem-vitais .eem-cora { --lado: 70px; }
+  .eem-ilustrada .eem-vitais .eem-rot { font-size: 15px; letter-spacing: 0; }
+  .eem-ilustrada .eem-vitais .eem-coragem > .eem-lin { gap: 1px; }
+  .eem-ilustrada .eem-vitais .eem-bt.q:not(.p) { width: 34px; min-height: 36px; margin: -2px; }
+  .eem-ilustrada .eem-trilha { grid-row: 3; padding: 20px 0 6px; justify-content: space-between; }
+  .eem-ilustrada .eem-trilha::before { top: 42px; left: 8%; right: 8%; }
+  .eem-ilustrada .eem-lugar { flex: 1 1 0; width: auto; min-width: 0; }
+  .eem-ilustrada .eem-lugar-lateral { display: flex; }
+  .eem-ilustrada .eem-lugar > img { width: 46px; height: 46px; margin-top: 0; }
+  .eem-ilustrada .eem-lugar > .eem-rot, .eem-ilustrada .eem-lugar.active > .eem-rot { font-size: 16px; letter-spacing: 0; }
+  .eem-ilustrada:not(.eem-ver-lateral) .eem-lugar.active > img, .eem-ilustrada.eem-ver-lateral .eem-lugar-lateral > img { width: 60px; height: 60px; margin-top: -14px; }
+  .eem-ilustrada.eem-ver-lateral .eem-lugar.active > img { width: 46px; height: 46px; margin-top: 0; }
+  .eem-ilustrada.eem-ver-lateral .eem-lugar.active > .eem-rot { color: var(--creme); }
+  .eem-ilustrada.eem-ver-lateral .eem-lugar-lateral > .eem-rot { color: #fcc22e; }
+
+  .eem-ilustrada .eem-lateral { grid-row: 4; }
+  .eem-ilustrada:not(.eem-ver-lateral) .eem-lateral { display: none; }
+  .eem-ilustrada.eem-ver-lateral > .window-content > .tab.active { display: none; }
+  .eem-ilustrada:not(.eem-adversario) .eem-lateral { grid-template-columns: minmax(0, 128px) minmax(0, 1fr); }
+  .eem-ilustrada:not(.eem-adversario) .eem-palco { width: auto; margin: 0 -6px 0 -12px; }
+  .eem-ilustrada .eem-postes { padding: 18px 0 17px; }
+  .eem-ilustrada .eem-poste { --placa: 32px; padding-bottom: 34px; }
+  .eem-adversario .eem-lateral { padding: 0; }
+
+  .eem-ilustrada .eem-pag, .eem-ilustrada > .window-content > .tab:is(.notes, .effects, .main) { border-width: 24px 20px 24px; border-image-width: 40px; }
+  .eem-ilustrada .eem-hab { gap: 9px; }
+  .eem-ilustrada .eem-hab > img { width: 48px; height: 48px; }
+  .eem-ilustrada .eem-topo-pag > .eem-barra { flex: 1 0 100%; }
+  .eem-ilustrada .eem-topo-pag > .eem-conta { flex: 1; }
+  .eem-ilustrada .eem-filtros { flex-wrap: wrap; }
+  .eem-ilustrada .eem-filtros button { padding: 0 5px; }
+  .eem-ilustrada .eem-duas, .eem-ilustrada .player-notes .flexrow { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .eem-ilustrada .eem-gaveta { padding-left: 0; }
+  .eem-ilustrada .eem-menu-cena { top: 54px; right: 10px; left: 10px; width: auto; max-width: none; max-height: calc(100% - 66px); }
+  .eem-ilustrada .eem-cenas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Janela de equipamento no celular */
+.eem-escolher-equip.eem-celular .eem-eq { padding: 54px 14px 14px; }
+.eem-cena.eem-escolher-equip.eem-celular .eem-nome { font-size: 34px; }
+.eem-escolher-equip.eem-celular .eem-eq-pagina { border-width: 24px 20px; border-image-width: 40px; }
+.eem-escolher-equip.eem-celular .eem-eq-pagina > .eem-lin { flex-wrap: wrap; }
+.eem-escolher-equip.eem-celular .eem-eq-linha { flex-wrap: wrap; gap: 4px 9px; }
+.eem-escolher-equip.eem-celular .eem-eq-linha > .eem-esp { flex-basis: calc(100% - 60px); }
+.eem-escolher-equip.eem-celular .eem-eq-info { min-width: 0; margin-right: 8px; }
+.eem-escolher-equip.eem-celular .eem-eq-linha > .eem-eq-info:first-of-type { margin-left: 55px; }
+.eem-escolher-equip.eem-celular .eem-eq-linha > button { margin-left: auto; }

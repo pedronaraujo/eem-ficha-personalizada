@@ -37,11 +37,52 @@ export function ajustarNome(h, maior, menor) {
   h.style.whiteSpace = 'normal'
 }
 
+/**
+ * Celular em pé: o Foundry não se adapta à tela e o navegador finge uma página de 980 px, com a letra miúda.
+ * A janela ocupa a tela toda, com largura de celular (480) ampliada para voltar ao tamanho de leitura.
+ * Devolve null em qualquer outra tela.
+ */
+function posicaoDeCelular() {
+  const { clientWidth: w, clientHeight: h } = document.documentElement
+  const celular = w < 600 || (h > w && Math.min(screen.width, screen.height) < 600)
+  if (!celular) return null
+  const scale = Math.max(1, (w - 12) / 480)
+  return { scale, width: Math.floor((w - 12) / scale), height: Math.floor((h - 12) / scale), left: 6, top: 6 }
+}
+
+/** Ajusta a janela à tela ao abrir e quando o aparelho gira. */
+export function caberNaTela(app) {
+  if (!app.element || app.minimized) return
+  const celular = posicaoDeCelular()
+  const era = app.element.classList.contains('eem-celular')
+  app.element.classList.toggle('eem-celular', !!celular)
+  if (celular) { app.setPosition(celular); return }
+  const p = era ? { ...app.position, ...app.options.position, scale: 1 } : app.position
+  const width = Math.min(p.width, window.innerWidth - 16)
+  const height = Math.min(p.height, window.innerHeight - 16)
+  if (era || width !== p.width || height !== p.height) app.setPosition({ scale: p.scale, width, height, left: Math.max(8, (window.innerWidth - width) / 2), top: Math.max(8, (window.innerHeight - height) / 2) })
+}
+
+// Só a largura interessa: o teclado do celular muda a altura e não pode mexer na janela.
+let larguraDaTela = document.documentElement.clientWidth
+window.addEventListener('resize', () => {
+  const w = document.documentElement.clientWidth
+  if (w === larguraDaTela) return
+  larguraDaTela = w
+  const celular = !!posicaoDeCelular()
+  for (const app of foundry.applications.instances.values()) {
+    if (app.element?.classList.contains('eem-cena') && app._eemCabe && (celular || app.element.classList.contains('eem-celular'))) caberNaTela(app)
+  }
+})
+
 /** Acrescenta à ficha do sistema o que as duas fichas ilustradas têm em comum. */
 export function comCenario(Base) {
   return class FichaCenario extends Base {
     _eemMenuCond = false
     _eemMenuCena = false
+    _eemCabe = true
+    /** Em janela estreita, mostra as placas (ou a arte do adversário) no lugar da página da aba. */
+    _eemLateral = !!this.document.system?.skills && this.document.type === 'player'
 
     /** O nome já está no cenário; o título só aparece com a janela minimizada. */
     get title() { return this.document.name }
@@ -80,6 +121,7 @@ export function comCenario(Base) {
       const el = this.element
       el.dataset.theme = 'default'
       el.classList.toggle('eem-editando', !!context.editable)
+      this._eemVerLateral()
       // O sistema força fundo branco com !important; só um estilo no próprio elemento vence.
       el.querySelector('.window-content').style.setProperty('background', 'none', 'important')
       this._eemPintarCena()
@@ -92,9 +134,7 @@ export function comCenario(Base) {
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options)
-      const width = Math.min(this.position.width, window.innerWidth - 16)
-      const height = Math.min(this.position.height, window.innerHeight - 16)
-      if (width !== this.position.width || height !== this.position.height) this.setPosition({ width, height, left: Math.max(8, (window.innerWidth - width) / 2), top: Math.max(8, (window.innerHeight - height) / 2) })
+      caberNaTela(this)
       // Clique fora fecha os menus suspensos.
       this.element.addEventListener('pointerdown', (ev) => {
         if (this._eemMenuCond && !ev.target.closest('.eem-conds')) this._eemAbrirCond(false)
@@ -109,6 +149,17 @@ export function comCenario(Base) {
       })
     }
 
+    _eemVerLateral(v = this._eemLateral) {
+      this._eemLateral = v
+      this.element.classList.toggle('eem-ver-lateral', v)
+      this.element.querySelector('.eem-lugar-lateral')?.setAttribute('aria-pressed', String(v))
+    }
+
+    changeTab(...args) {
+      super.changeTab(...args)
+      if (this.element) this._eemVerLateral(false)
+    }
+
     setPosition(position) {
       const p = super.setPosition(position)
       this._eemAjustar()
@@ -117,7 +168,7 @@ export function comCenario(Base) {
 
     _eemAjustar() {
       if (this.minimized || !this.element) return
-      ajustarNome(this.element.querySelector('.eem-nome'), this.element.offsetHeight < 720 || this.element.offsetWidth < 1140 ? 56 : 72, 40)
+      ajustarNome(this.element.querySelector('.eem-nome'), this.element.offsetWidth < 760 ? 46 : this.element.offsetHeight < 720 || this.element.offsetWidth < 1140 ? 56 : 72, this.element.offsetWidth < 760 ? 32 : 40)
     }
 
     _eemAbrirCond(v = !this._eemMenuCond) {
@@ -159,6 +210,7 @@ export function comCenario(Base) {
 
     /** Ações que toda ficha com cenário tem (cada ficha junta às suas em DEFAULT_OPTIONS). */
     static ACOES_CENA = {
+      eemLateral() { this._eemVerLateral(true); this._eemAjustar() },
       eemMenuCond() { this._eemAbrirCond() },
       eemMenuCena() { this._eemAbrirCena() },
       async eemCenario(_ev, alvo) {

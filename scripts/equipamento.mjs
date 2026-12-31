@@ -1,4 +1,5 @@
 // Adicionar Equipamento na ficha: uma janela só, para procurar nos compêndios ou criar um novo.
+import { caberNaTela } from './cena.mjs'
 import { cenarioDe, imagemDoCenario } from './cenarios.mjs'
 import { imagemDoItem } from './ficha.mjs'
 
@@ -125,6 +126,13 @@ export class EscolherEquipamento extends ApplicationV2 {
       ${linhas.length > 300 ? `<p class="eem-sub">Mostrando 300 de ${linhas.length}. Escreva parte do nome para achar o resto.</p>` : ''}
       </div>`
     return div
+  }
+
+  _eemCabe = true
+
+  async _onFirstRender(ctx, opts) {
+    await super._onFirstRender(ctx, opts)
+    caberNaTela(this)
   }
 
   _replaceHTML(result, content) { content.replaceChildren(result) }
