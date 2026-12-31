@@ -1,12 +1,13 @@
-<aside class="eem-lateral eem-rola" data-aba="combate">
-  <div class="eem-numeros">
-    {{#if eem.temDefesa}}<div class="eem-numero">{{#if editable}}<input type="number" name="system.actions" value="{{source.actions}}" class="eem-num">{{else}}<b class="eem-tit">{{system.actions}}</b>{{/if}}<span class="eem-peq">Ações por rodada</span></div>{{/if}}
-    {{#if eem.negociar}}<div class="eem-numero">{{#if editable}}<input type="text" name="system.parley" value="{{source.parley}}" class="eem-num">{{else}}<b class="eem-tit">{{eem.negociar.valor}}</b>{{/if}}<span class="eem-peq">{{eem.negociar.rotulo}}</span></div>{{/if}}
-  </div>
-  {{#each eem.abas.combate.blocos as |b|}}
-    <article class="eem-bloco {{b.classe}}" data-aba="combate" data-bloco="{{b.i}}">
-      <h3><span class="eem-esp">{{#if b.fa}}<i class="fas {{b.fa}}"></i> {{/if}}{{b.titulo}}</span>{{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="eemBlocoChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}</h3>
-      <div>{{{b.html}}}</div>
-    </article>
-  {{/each}}
+<aside class="eem-lateral">
+  <div class="eem-palco"><img class="eem-heroi" src="{{img}}" alt="{{name}}" {{#if isOwner}}data-action="editImage" data-field="img" data-tooltip="Trocar imagem"{{/if}}></div>
+  {{#if eem.fracos.length}}
+  <section class="eem-folha eem-rola eem-fracos">
+    {{#each eem.fracos as |b|}}
+      <article class="eem-bloco {{b.classe}}" data-aba="combate" data-bloco="{{b.i}}">
+        <div class="eem-lin"><h2 class="eem-esp">{{b.titulo}}</h2>{{#if @root.isOwner}}<button type="button" class="eem-bt q p" data-action="eemBlocoChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}</div>
+        <div>{{{b.html}}}</div>
+      </article>
+    {{/each}}
+  </section>
+  {{/if}}
 </aside>

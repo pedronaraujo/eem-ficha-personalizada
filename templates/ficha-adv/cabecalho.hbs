@@ -1,24 +1,17 @@
 <header class="eem-cabecalho">
-  <img class="eem-heroi" src="{{img}}" alt="{{name}}" {{#if isOwner}}data-action="editImage" data-field="img" data-tooltip="Trocar imagem"{{/if}}>
-  <div class="eem-cab-topo">
-    <div class="eem-esp">
-      {{#if editable}}
-        <input type="text" name="name" value="{{name}}" class="eem-nome-input" placeholder="Nome">
-        <div class="eem-linha-form">
-          <select name="system.type" aria-label="Tipo">{{selectOptions config.adversaryTypeOptions selected=system.type localize=true}}</select>
-          {{#if eem.temClasse}}
-            <select name="system.class" aria-label="Classe">{{selectOptions config.adversaryClassOptions selected=system.class localize=true}}</select>
-            <label class="eem-lin junto">Nível <input type="number" name="system.level" value="{{source.level}}" min="1" max="10" class="eem-num"></label>
-          {{/if}}
-        </div>
-      {{else}}
-        <h1 class="eem-nome">{{name}}</h1>
-        <p class="eem-linha">{{eem.tipo.nome}}{{#if eem.classe}}, {{eem.classe.nome}}{{/if}}</p>
+  {{#if editable}}
+    <input type="text" name="name" value="{{name}}" class="eem-nome-input" placeholder="Nome" aria-label="Nome">
+    <div class="eem-linha-form">
+      <select name="system.type" aria-label="Tipo">{{selectOptions config.adversaryTypeOptions selected=system.type localize=true}}</select>
+      {{#if eem.temClasse}}
+        <select name="system.class" aria-label="Classe">{{selectOptions config.adversaryClassOptions selected=system.class localize=true}}</select>
+        <label class="eem-lin"><span class="eem-rot">Nível</span><input type="number" name="system.level" value="{{source.level}}" min="1" max="10" class="eem-num"></label>
       {{/if}}
     </div>
-    {{#if (and eem.temClasse (not editable))}}
-    <div class="eem-nivel"><span class="eem-tit">Nível {{system.level}}</span>{{#if eem.aparece}}<div class="eem-xp">{{eem.aparece}}</div>{{/if}}</div>
-    {{/if}}
-  </div>
+  {{else}}
+    <h1 class="eem-nome">{{name}}</h1>
+    <p class="eem-mapa">{{eem.tipo.nome}}{{#if eem.classe}}, {{eem.classe.nome}}{{/if}}</p>
+    {{#if eem.temClasse}}<div class="eem-nivel"><span class="eem-tira ouro">Nível {{system.level}}</span>{{#if eem.aparece}}<span class="eem-rot">{{eem.aparece}}</span>{{/if}}</div>{{/if}}
+  {{/if}}
   {{> "modules/eem-ficha-personalizada/templates/condicoes.hbs"}}
 </header>

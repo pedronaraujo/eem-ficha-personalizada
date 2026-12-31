@@ -1,8 +1,8 @@
-// Ficha ilustrada do adversário: mesmo livro da ficha de personagem, com a descrição do Bestiário
-// separada em Habilidades (com botões), Vulnerabilidades e táticas ao lado, e o resto na fita Sobre.
+// Ficha ilustrada do adversário: mesmo cenário desenhado da ficha de personagem, com a descrição do
+// Bestiário separada em Habilidades (com botões) e táticas na página, Vulnerabilidades aos pés da arte e o resto na aba Sobre.
 import { ID, CONDICOES, DESCRICOES, estado, tpl } from './util.mjs'
-import { comLivro } from './livro.mjs'
-import { CLASSE_FICHA, DADOS, sinal, listaCondicoes, iconeDoItem } from './ficha.mjs'
+import { comCenario } from './cena.mjs'
+import { CLASSE_FICHA, sinal, textoPavor, listaCondicoes, iconeDoItem } from './ficha.mjs'
 
 export const CLASSE_ADV = 'eem-adversario'
 export const TIPOS = {
@@ -132,7 +132,7 @@ export function lerDescricao(html, classe) {
     const inativa = !!(h.so && classe && !h.so.includes(classe))
     return {
       i, nome: h.nome, bruto: h.bruto,
-      img: iconeDoItem({ name: h.nome }) ?? `${estado.base}/assets/icones/pata.svg`,
+      img: iconeDoItem({ name: h.nome }) ?? `${estado.base}/assets/desenhos/pata.svg`,
       texto: realcar(h.partes.join('')),
       freq: frequencia(txt),
       ataque: fazAtaque(txt),
@@ -152,7 +152,6 @@ export function contextoAdversario(s, { classe, ativos, descricao }) {
   const tipo = s.type || 'creature'
   const cmax = Math.max(1, s.courage?.max ?? 1)
   const cval = s.courage?.value ?? 0
-  const dado = DADOS[s.dreadDie] ?? DADOS.d6
   const lido = lerDescricao(descricao, classe)
   const cl = CLASSES[s.class]
   return {
@@ -162,10 +161,10 @@ export function contextoAdversario(s, { classe, ativos, descricao }) {
     temCoragem: COM_CORAGEM.includes(tipo),
     rolarCoragem: COM_CORAGEM.includes(tipo) && tipo !== 'hero',
     temDefesa: tipo !== 'creeper',
+    temAcoes: tipo !== 'creeper',
     negociar: COM_NEGOCIAR.includes(tipo) ? { rotulo: tipo === 'critter' ? 'Domar' : 'Negociar', valor: s.parley || '—' } : null,
     coragemPct: `${Math.round(Math.min(Math.max(cval / cmax, 0), 1) * 100)}%`,
-    dadoPavor: { contorno: dado[0], linhas: dado[1] },
-    pavorTexto: [s.dreadDie || '—', s.dreadMod ? `${s.dreadMod > 0 ? '+' : '−'}${Math.abs(s.dreadMod)}` : ''].join(''),
+    ...textoPavor(s),
     ataque: sinal(s.attack), defesa: sinal(s.defense), brio: sinal(s.skills?.mettle),
     palavras: s.keywords ?? [],
     condicoes: ativos,
@@ -173,15 +172,19 @@ export function contextoAdversario(s, { classe, ativos, descricao }) {
     aparece: /^\d+\s*[–-]\s*\d+$/.test(lido.faixa) ? `Aparece do ${lido.faixa.replace(/\s*[–-]\s*/, ' ao ')}` : '',
     temBrio: tipo !== 'creeper',
     abas: lido.abas,
+    // Vulnerabilidades (ou a Derrota) ficam numa folha aos pés da arte; as táticas, na página.
+    fracos: lido.abas.combate.blocos.filter((b) => b.fa),
+    taticas: lido.abas.combate.blocos.filter((b) => !b.fa),
     habilidades: lido.habilidades,
   }
 }
 
 function criarClasse(Base) {
-  return class FichaAdversarioIlustrada extends comLivro(Base) {
+  const ComCena = comCenario(Base)
+  return class FichaAdversarioIlustrada extends ComCena {
     static DEFAULT_OPTIONS = {
-      classes: ['eem-livro', CLASSE_FICHA, CLASSE_ADV],
-      position: { width: 1130, height: 830 },
+      classes: ['eem-cena', CLASSE_FICHA, CLASSE_ADV],
+      position: { width: 1320, height: 840 },
       window: { resizable: true, icon: 'fas fa-paw' },
       actions: {
         eemCoragem: FichaAdversarioIlustrada.#coragem,
@@ -190,14 +193,14 @@ function criarClasse(Base) {
         eemRolar: FichaAdversarioIlustrada.#rolar,
         eemChat: FichaAdversarioIlustrada.#aoChat,
         eemBlocoChat: FichaAdversarioIlustrada.#blocoAoChat,
-        eemMenuCond: function () { this._eemAbrirCond() },
+        ...ComCena.ACOES_CENA,
       },
     }
 
     static PARTS = {
       cabecalho: { template: tpl('ficha-adv/cabecalho.hbs'), templates: [tpl('condicoes.hbs')] },
       vitais: { template: tpl('vitais.hbs') },
-      lateral: { template: tpl('ficha-adv/lateral.hbs'), scrollable: [''] },
+      lateral: { template: tpl('ficha-adv/lateral.hbs'), scrollable: ['.eem-fracos'] },
       combate: { template: tpl('ficha-adv/secoes.hbs'), scrollable: [''] },
       sobre: { template: tpl('ficha-adv/secoes.hbs'), scrollable: [''] },
       main: { template: 'systems/land-of-eem-rpg/templates/sheets/adversary/v2/main_tab.hbs', scrollable: [''] },
@@ -228,7 +231,7 @@ function criarClasse(Base) {
       ctx.eem.base = estado.base
       ctx.eem.menuCond = this._eemMenuCond
       ctx.eem.gerirPalavras = true
-      this._eemFitas(ctx.tabs)
+      this._eemLugares(ctx.tabs)
       // Abas sem conteúdo (ex.: sem texto em Sobre) somem da navegação.
       for (const a of ABAS) if (!ctx.eem.abas[a].cheia && a !== 'combate' && ctx.tabs?.[a]) {
         if (ctx.tabs[a].active) { this.tabGroups.sheet = 'combate'; ctx.tabs.combate.active = true; ctx.tabs.combate.cssClass = 'active' }
@@ -253,11 +256,6 @@ function criarClasse(Base) {
       context.tab = context.tabs?.[partId] ?? { id: partId, group: 'sheet', cssClass: 'eem-oculta' }
       if (ABAS.includes(partId)) context.aba = context.eem.abas[partId]
       return context
-    }
-
-    async _onRender(context, options) {
-      await super._onRender(context, options)
-      this.element.dataset.capa = context.eem.tipo.id
     }
 
     static async #coragem(event, target) {

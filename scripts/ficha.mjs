@@ -1,6 +1,6 @@
-// Ficha ilustrada do personagem: estende a ficha do sistema e troca o visual (livro de aventura com fitas, cartas com botão Usar).
+// Ficha ilustrada do personagem: estende a ficha do sistema e troca o visual (cenário desenhado, com o personagem de corpo inteiro).
 import { adicionarEquipamento, rotulo } from './equipamento.mjs'
-import { comLivro } from './livro.mjs'
+import { comCenario } from './cena.mjs'
 import { ID, PATREON, ATRIBUTOS, SKILLS, CONDICOES, DESCRICOES, CUSTO_XP, estado, tpl, patreon } from './util.mjs'
 
 // Automação vem do módulo do Patreon (se ativo); sem ele, as cartas só mostram o texto.
@@ -51,31 +51,34 @@ export const FILTROS = [
   { id: 'pec', nome: 'Peculiaridades' }, { id: 'prof', nome: 'Profissão' },
 ]
 const ROTULO_USO_EXTRA = { inicio_sessao: 'Início da sessão' }
-// Desenho do dado de Pavor (contorno e linhas internas, viewBox 54×50).
-export const DADOS = {
-  d4: ['M27 4 L51 45 L3 45 Z', 'M27 4 L27 45 M3 45 L27 30 L51 45'],
-  d6: ['M8 8 H46 V44 H8 Z', 'M8 8 L16 4 H50 L46 8 M46 44 L50 40 V4'],
-  d8: ['M27 2 L50 25 L27 48 L4 25 Z', 'M4 25 H50 M27 2 L18 25 L27 48 L36 25 Z'],
-  d10: ['M27 2 L50 20 L42 44 L12 44 L4 20 Z', 'M27 2 L18 30 L27 36 L36 30 Z M4 20 L18 30 M50 20 L36 30'],
-  d12: ['M27 2 L50 17 L44 44 L10 44 L4 17 Z', 'M27 12 L39 21 L35 36 L19 36 L15 21 Z M27 2 V12 M50 17 L39 21 M44 44 L35 36 M10 44 L19 36 M4 17 L15 21'],
+export const sinal = (v) => ((parseInt(v) || 0) >= 0 ? `+${parseInt(v) || 0}` : `−${Math.abs(parseInt(v))}`)
+/** Dado de Pavor com o bônus (d8, d10+2) e se ele precisa de letra menor. */
+export const textoPavor = (s) => {
+  const t = `${s.dreadDie || '—'}${s.dreadMod ? `${s.dreadMod > 0 ? '+' : '−'}${Math.abs(s.dreadMod)}` : ''}`
+  return { pavorTexto: t, pavorLongo: t.length > 2 }
 }
-
-export const sinal = (v) => ((parseInt(v) || 0) >= 0 ? `+${parseInt(v) || 0}` : `${parseInt(v)}`)
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 const chaveIcone = (s) => String(s ?? '').normalize('NFD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replaceAll('*', '').split(/\s+/).filter(Boolean).join(' ')
 
+const desenho = (n) => `${estado.base}/assets/desenhos/${n}.svg`
+/** Os ícones em medalhão (deste módulo e do eem-patreon) têm a mesma figura em desenho solto, no traço da ficha. */
+export const desenhar = (img) => {
+  const m = String(img ?? '').match(/eem-(?:patreon|ficha-personalizada)[^/]*\/assets\/icones\/(\w+)\.svg$/)
+  return m ? desenho(m[1]) : img
+}
+
 /** Ícone desenhado para o item, pelo nome (vale também para itens do sistema). */
 export function iconeDoItem(item) {
   const m = estado.icones?.[chaveIcone(item?.name)]
-  return m ? `${estado.base}/assets/icones/${m}.svg` : null
+  return m ? desenho(m) : null
 }
 
 /** Imagem do item no Inventário: a dele, senão o ícone desenhado. */
 export const imagemDoItem = (item) => {
-  if (item.img && !GENERICA.test(item.img)) return item.img
+  if (item.img && !GENERICA.test(item.img)) return desenhar(item.img)
   const tipo = item.type === 'gear' ? POR_TIPO.find(([re]) => re.test(item.system?.traitType ?? ''))?.[1] ?? 'mochila' : null
-  return iconeDoItem(item) ?? (tipo ? `${estado.base}/assets/icones/${tipo}.svg` : item.img)
+  return iconeDoItem(item) ?? (tipo ? desenho(tipo) : item.img)
 }
 /** Desenho para o equipamento sem ícone próprio, pelo tipo dele. */
 const POR_TIPO = [[/shield/i, 'escudo'], [/^armor/, 'armadura'], [/clothing/, 'roupa'], [/bladed/, 'espada'], [/blunt/, 'martelo'], [/polearm/, 'lanca'], [/ranged/, 'arco'], [/flexible/, 'chicote'],
@@ -90,7 +93,7 @@ const corDo = (v) => ((v ?? 0) > 0 ? 'mais' : (v ?? 0) < 0 ? 'menos' : 'zero')
 
 /** Imagem da carta: a do próprio item, senão o ícone desenhado, senão a arte da classe ou do povo de origem. */
 function arteDaCarta(item, dados) {
-  if (item.img && !GENERICA.test(item.img)) return item.img
+  if (item.img && !GENERICA.test(item.img)) return desenhar(item.img)
   const icone = iconeDoItem(item)
   if (icone) return icone
   const f = item.flags?.[PATREON] ?? {}
@@ -154,10 +157,11 @@ export function listaCondicoes(ativos) {
 
 /** Cria a classe da ficha a partir da ficha de personagem do sistema. */
 function criarClasse(Base) {
-  return class FichaIlustrada extends comLivro(Base) {
+  const ComCena = comCenario(Base)
+  return class FichaIlustrada extends ComCena {
     static DEFAULT_OPTIONS = {
-      classes: ['eem-livro', CLASSE_FICHA],
-      position: { width: 1200, height: 916 },
+      classes: ['eem-cena', CLASSE_FICHA],
+      position: { width: 1320, height: 840 },
       window: { resizable: true, icon: 'fas fa-book-open' },
       actions: {
         eemCoragem: FichaIlustrada.#coragem,
@@ -169,7 +173,7 @@ function criarClasse(Base) {
         eemChat: FichaIlustrada.#aoChat,
         eemUso: FichaIlustrada.#ajustarUso,
         eemDevolver: FichaIlustrada.#devolverUso,
-        eemMenuCond: function () { this._eemAbrirCond() },
+        ...ComCena.ACOES_CENA,
         eemMenuNovo: function (_ev, alvo) { const m = alvo.parentElement.querySelector('.eem-menu'); m.hidden = !m.hidden },
         eemVestir: FichaIlustrada.#vestir,
         eemGaveta: FichaIlustrada.#gaveta,
@@ -182,12 +186,11 @@ function criarClasse(Base) {
     static PARTS = {
       cabecalho: { template: tpl('ficha/cabecalho.hbs'), templates: [tpl('condicoes.hbs')] },
       vitais: { template: tpl('vitais.hbs') },
-      lateral: { template: tpl('ficha/lateral.hbs'), scrollable: [''] },
+      lateral: { template: tpl('ficha/lateral.hbs'), scrollable: ['.eem-postes'] },
       habilidades: { template: tpl('ficha/habilidades.hbs'), scrollable: [''] },
       inventory: { template: tpl('ficha/inventario.hbs'), scrollable: [''] },
       notes: { template: 'systems/land-of-eem-rpg/templates/sheets/player/v2/notes_tab.hbs', scrollable: [''] },
       effects: { template: 'systems/land-of-eem-rpg/templates/sheets/player/v2/effects_tab.hbs', scrollable: [''] },
-      rodape: { template: tpl('ficha/rodape.hbs') },
       tabs: { template: tpl('ficha/abas.hbs') },
     }
 
@@ -217,17 +220,17 @@ function criarClasse(Base) {
       const qmax = Math.max(0, s.qp?.max ?? 0)
       const qval = s.qp?.value ?? 0
       const ativos = this.document.statuses
-      const dado = DADOS[s.dreadDie] ?? DADOS.d4
       const nivel0 = !!p?.classeDoAtor && !p.classeDoAtor(this.document)
       const proximo = nivel0 ? 1 : (s.level ?? 1) + 1
       const custoXp = CUSTO_XP[proximo] ?? 0
-      this._eemFitas(ctx.tabs)
+      this._eemLugares(ctx.tabs)
       ctx.eem = {
         base: estado.base,
         cartas,
         prontas: cartas.filter((c) => c.temAcao && !c.esgotado),
         usadas: cartas.filter((c) => c.temAcao && c.esgotado),
         sempre: cartas.filter((c) => !c.temAcao),
+        temAcoesProntas: cartas.some((c) => c.temAcao),
         inv: this._eemInventario(ctx),
         menuCond: this._eemMenuCond,
         condSistema: true,
@@ -239,16 +242,15 @@ function criarClasse(Base) {
         coragemPct: `${Math.round(Math.clamp(cval / cmax, 0, 1) * 100)}%`,
         pm: { moedas: Array.from({ length: Math.max(qmax, qval) }, (_, i) => ({ n: i + 1, cheio: i < qval })), faltam: qval < qmax },
         condicoes: listaCondicoes(ativos),
-        dadoPavor: { contorno: dado[0], linhas: dado[1] },
-        pavorTexto: [s.dreadDie, s.dreadMod ? `${s.dreadMod > 0 ? '+' : '−'}${Math.abs(s.dreadMod)}` : ''].join(''),
+        ...textoPavor(s),
         ataque: sinal(s.attack),
         defesa: sinal(s.defense),
-        atributos: Object.entries(ATRIBUTOS).map(([id, at]) => ({
+        postes: [['vim', 'knack'], ['vigor', 'knowhow']].map((ids, i) => ({ lado: i ? 'd' : 'e', atributos: ids.map((id) => [id, ATRIBUTOS[id]]).map(([id, at]) => ({
           id, nome: at.nome,
           sinal: sinal(s.attributes?.[id]),
           fonte: ctx.source?.attributes?.[id] ?? 0,
           pericias: at.pericias.map((p) => ({ id: p, nome: SKILLS[p], valor: sinal(s.skills?.[p]), cor: corDo(s.skills?.[p]), fonte: ctx.source?.skills?.[p] ?? 0 })),
-        })),
+        })) })),
         linha: [s.class, s.folk, s.homeland].filter(Boolean).join(', '),
         patreon: !!p?.subirNivel,
         nivel0,
@@ -298,11 +300,6 @@ function criarClasse(Base) {
       this.#aplicarFiltro()
       this.#medirTextos()
       traduzirFixos(this.element)
-      // O sistema só põe moldura em Ideais, Defeitos e Notas; Biografia, Missão Pessoal e Relacionamentos ficavam brancos.
-      this.element.querySelectorAll('.player-notes prose-mirror').forEach((pm) => {
-        const caixa = pm.closest('.player-notes .flexcol > div, .player-notes .flexrow > div')
-        if (caixa && !caixa.classList.contains('flexrow')) caixa.classList.add('bordered')
-      })
     }
 
     /** Texto que já cabe inteiro não precisa do esmaecido nem do clique para abrir. */
@@ -315,10 +312,18 @@ function criarClasse(Base) {
       if (this.element) this.#medirTextos()
     }
 
+    _eemAjustar() {
+      super._eemAjustar()
+      if (this.element && !this.minimized) this.#medirTextos()
+    }
+
     #aplicarFiltro() {
       const grade = this.element.querySelector('.eem-cartas-todas')
       if (!grade) return
       grade.dataset.filtro = this._eemFiltro
+      // Grupo sem nada do tipo escolhido some com o título junto.
+      const vale = this._eemFiltro === 'todas' ? '' : `[data-filtro="${this._eemFiltro}"]`
+      grade.querySelectorAll('.eem-grupo').forEach((g) => { g.hidden = !g.querySelector(`[data-item-id]${vale}`) })
       this.element.querySelectorAll('[data-action="eemFiltro"]').forEach((b) => b.classList.toggle('sel', b.dataset.filtro === this._eemFiltro))
     }
 
@@ -426,7 +431,7 @@ function criarClasse(Base) {
     static async #ajustarUso(event, target) {
       event.preventDefault()
       const item = this.document.items.get(target.closest('[data-item-id]')?.dataset.itemId)
-      const lim = target.parentElement.querySelectorAll('.eem-pip').length
+      const lim = target.parentElement.querySelectorAll('.eem-uso').length
       if (!item || !lim) return
       const i = Number(target.dataset.i)
       await this.#gravarUsos(item, lim, target.classList.contains('cheio') ? i : i + 1)
