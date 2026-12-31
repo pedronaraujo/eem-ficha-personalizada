@@ -29,6 +29,10 @@ Quem é dono da ficha escolhe, e a escolha vale para aquele ator (fica em `flags
 
 A arte do ator fica melhor com fundo transparente. Imagem com fundo aparece numa moldura.
 
+## No celular
+
+Com o celular em pé, a ficha ocupa a tela toda em uma coluna, com a letra em tamanho de leitura. As placas de Perícias viram o primeiro lugar da trilha (na ficha de adversário, **Resumo** mostra a arte e as Vulnerabilidades). Com o celular deitado, a ficha inteira rola.
+
 ## Ficha de personagem
 
 O topo traz nome, Nível, condições, Coragem (− e +), Ataque, Dado de Pavor, Defesa, Bloqueio e Pontos de Missão. As Perícias ficam sempre à vista nas placas (clique para rolar), ao lado dos lugares **Habilidades**, **Inventário**, **História** e **Efeitos**.

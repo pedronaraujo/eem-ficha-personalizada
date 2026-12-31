@@ -1,4 +1,6 @@
 <nav class="sheet-tabs tabs eem-trilha" aria-roledescription="{{localize "SHEETS.FormNavLabel"}}">
+  {{! Só aparece em janela estreita: lá as placas (ou a arte do adversário) dividem o lugar com a página. }}
+  <button type="button" class="eem-lugar eem-lugar-lateral" data-action="eemLateral"><img src="{{eem.base}}/assets/abas/encruzilhada.svg" alt=""><span class="eem-rot">{{#if eem.postes}}Perícias{{else}}Resumo{{/if}}</span></button>
   {{#each tabs as |tab|}}
     <a data-action="tab" data-group="{{tab.group}}" data-tab="{{tab.id}}" class="eem-lugar {{tab.cssClass}}" aria-label="{{localize tab.label}}"><img src="{{@root.eem.base}}/assets/abas/{{tab.lugar}}.svg" alt=""><span class="eem-rot">{{localize tab.label}}</span></a>
   {{/each}}
