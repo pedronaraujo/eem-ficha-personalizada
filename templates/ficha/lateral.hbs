@@ -1,28 +1,16 @@
-<aside class="eem-lateral eem-rola">
-  <div class="eem-atributos">
-    {{#each eem.atributos as |at|}}
-      <section>
-        <div class="eem-atributo-topo"><h3>{{at.nome}}</h3>{{#if @root.editable}}<input type="number" min="-3" max="3" name="system.attributes.{{at.id}}" value="{{at.fonte}}" class="eem-num" aria-label="{{at.nome}}">{{else}}<span class="eem-tit">{{at.sinal}}</span>{{/if}}</div>
-        <div class="eem-pericias {{#if @root.editable}}edita{{/if}}">
+<aside class="eem-lateral">
+  <div class="eem-palco"><img class="eem-heroi" src="{{img}}" alt="{{name}}" {{#if isOwner}}data-action="editImage" data-field="img" data-tooltip="Trocar imagem"{{/if}}></div>
+  <div class="eem-postes eem-rola">
+    {{#each eem.postes as |po|}}
+      <div class="eem-poste {{po.lado}}">
+        {{#each po.atributos as |at|}}
+          <div class="eem-placa t"><span>{{at.nome}}</span>{{#if @root.editable}}<input type="number" min="-3" max="3" name="system.attributes.{{at.id}}" value="{{at.fonte}}" class="eem-num" aria-label="{{at.nome}}">{{else}}<b>{{at.sinal}}</b>{{/if}}</div>
           {{#each at.pericias as |pe|}}
-            {{#if @root.editable}}
-              <label class="eem-pericia"><span>{{pe.nome}}</span><input type="number" min="-3" max="3" name="system.skills.{{pe.id}}" value="{{pe.fonte}}" class="eem-num"></label>
-            {{else}}
-              <button type="button" class="eem-pericia" {{#if @root.isOwner}}data-action="skillRoll"{{/if}} data-skill="{{pe.id}}" data-tooltip="Rolar {{pe.nome}} (1d12 {{pe.valor}}). Shift: sem diálogo."><span>{{pe.nome}}</span><b class="{{pe.cor}}">{{pe.valor}}</b></button>
-            {{/if}}
+            {{#if @root.editable}}<label class="eem-placa"><span>{{pe.nome}}</span><input type="number" min="-3" max="3" name="system.skills.{{pe.id}}" value="{{pe.fonte}}" class="eem-num"></label>
+            {{else}}<button type="button" class="eem-placa" {{#if @root.isOwner}}data-action="skillRoll"{{/if}} data-skill="{{pe.id}}" data-tooltip="Rolar {{pe.nome}} (1d12 {{pe.valor}}). Shift: sem diálogo."><span>{{pe.nome}}</span><b class="{{pe.cor}}">{{pe.valor}}</b></button>{{/if}}
           {{/each}}
-        </div>
-      </section>
+        {{/each}}
+      </div>
     {{/each}}
   </div>
-  <section>
-    <div class="eem-lin eem-prof-topo"><h3>Proficiências</h3>{{#if isOwner}}<button type="button" class="eem-bt mini ic" data-action="modifyProficiencies" data-tag-type="proficiencies" data-tooltip="Editar Proficiências e Deficiências" aria-label="Editar Proficiências e Deficiências"><i class="fas fa-pen"></i></button>{{/if}}</div>
-    <div class="eem-lin quebra eem-tags">{{#each system.proficiencies as |p|}}<a class="eem-chip luz" data-action="tagToChat" data-tag-type="proficiency" data-tag-value="{{p}}" data-tooltip="Mostrar no chat">{{p}}</a>{{else}}<em class="eem-sub">Nenhuma</em>{{/each}}</div>
-  </section>
-  {{#if system.deficiencies.length}}
-  <section>
-    <h3>Deficiências</h3>
-    <div class="eem-lin quebra eem-tags">{{#each system.deficiencies as |p|}}<a class="eem-chip" data-action="tagToChat" data-tag-type="deficiency" data-tag-value="{{p}}" data-tooltip="Mostrar no chat">{{p}}</a>{{/each}}</div>
-  </section>
-  {{/if}}
 </aside>

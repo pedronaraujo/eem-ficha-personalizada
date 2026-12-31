@@ -1,4 +1,5 @@
 // Adicionar Equipamento na ficha: uma janela só, para procurar nos compêndios ou criar um novo.
+import { cenarioDe, imagemDoCenario } from './cenarios.mjs'
 import { imagemDoItem } from './ficha.mjs'
 
 const { ApplicationV2 } = foundry.applications.api
@@ -59,9 +60,9 @@ export class EscolherEquipamento extends ApplicationV2 {
   }
 
   static DEFAULT_OPTIONS = {
-    classes: ['eem-livro', 'eem-escolher-equip'],
+    classes: ['eem-cena', 'eem-escolher-equip'],
     window: { title: 'Adicionar equipamento', icon: 'fas fa-suitcase', resizable: true },
-    position: { width: 728, height: 684 },
+    position: { width: 760, height: 700 },
     actions: {
       pegar: EscolherEquipamento.#pegar,
       ver: EscolherEquipamento.#ver,
@@ -95,18 +96,20 @@ export class EscolherEquipamento extends ApplicationV2 {
     const corpo = linhas.slice(0, 300).map((i) => {
       const ja = tem.has(semAcento(i.name))
       return `
-      <li class="eem-eq-linha ${ja ? 'tem' : ''}" data-uuid="${esc(i.uuid)}">
-        <img class="eem-med m" src="${esc(imagemDoItem(i))}" alt="">
-        <div class="eem-esp"><a class="eem-eq-nome" data-action="ver" data-tooltip="Ver o item">${esc(i.name)}</a><div class="eem-sub eem-peq">${esc(rotulo(i.system?.traitType) || i.pack)}</div></div>
+      <li class="eem-hab eem-eq-linha" data-uuid="${esc(i.uuid)}">
+        <img src="${esc(imagemDoItem(i))}" alt="">
+        <div class="eem-esp"><a class="eem-eq-nome" data-action="ver" data-tooltip="Ver o item"><h3>${esc(i.name)}</h3></a><div class="eem-sub">${esc(rotulo(i.system?.traitType) || i.pack)}</div></div>
         <span class="eem-eq-info">${esc(slots(i.system?.slots))}</span>
         <span class="eem-eq-info">${esc(rotulo(i.system?.cost))}</span>
-        ${ja ? '<span class="eem-chip folha"><i class="fas fa-check"></i> Já tem</span>' : ''}
-        <button type="button" class="eem-bt mini ${ja ? '' : 'v'}" data-action="pegar">${ja ? 'Pegar outro' : 'Pegar'}</button>
+        ${ja ? '<span class="eem-tira ouro">Já tem</span>' : ''}
+        <button type="button" class="eem-bt p ${ja ? '' : 'v'}" data-action="pegar">${ja ? 'Pegar outro' : 'Pegar'}</button>
       </li>`
     }).join('')
     const div = document.createElement('div')
     div.className = 'eem-eq'
     div.innerHTML = `
+      <h1 class="eem-nome">Adicionar equipamento</h1>
+      <div class="eem-pag eem-eq-pagina">
       <div class="eem-lin">
         <input type="search" name="busca" class="eem-esp" placeholder="Procurar entre ${total} itens" value="${esc(o.busca)}">
         <button type="button" class="eem-bt" data-action="criar"><i class="fas fa-plus"></i> Criar um</button>
@@ -119,7 +122,8 @@ export class EscolherEquipamento extends ApplicationV2 {
         </select>
       </div>
       <ul class="eem-eq-lista eem-rola">${corpo || '<li class="eem-vazio">Nenhum equipamento com esse nome.</li>'}</ul>
-      ${linhas.length > 300 ? `<p class="eem-sub">Mostrando 300 de ${linhas.length}. Escreva parte do nome para achar o resto.</p>` : ''}`
+      ${linhas.length > 300 ? `<p class="eem-sub">Mostrando 300 de ${linhas.length}. Escreva parte do nome para achar o resto.</p>` : ''}
+      </div>`
     return div
   }
 
@@ -128,6 +132,8 @@ export class EscolherEquipamento extends ApplicationV2 {
   _onRender(ctx, opts) {
     super._onRender?.(ctx, opts)
     const el = this.element
+    el.dataset.theme = 'default'
+    el.style.backgroundImage = `url("${imagemDoCenario(cenarioDe(this.actor))}")`
     const busca = el.querySelector('[name=busca]')
     let t
     busca?.addEventListener('input', (ev) => {

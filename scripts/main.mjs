@@ -4,6 +4,7 @@ import { ID, estado, tpl, TEMPLATES, traduzirCondicoes } from './util.mjs'
 import { traduzirSistema } from './traducao.mjs'
 import { registrarFicha, CLASSE_FICHA, iconeDoItem, imagemDoItem } from './ficha.mjs'
 import { registrarFichaAdversario } from './ficha-adversario.mjs'
+import { CENARIOS, cenarioDe } from './cenarios.mjs'
 
 const SISTEMA = 'land-of-eem-rpg'
 /** tipo de ator -> [configuração, id da nossa ficha, id da ficha do sistema] */
@@ -42,7 +43,7 @@ async function carregarIcones() {
   } catch (err) { estado.icones = {}; console.warn(ID, err) }
 }
 
-const api = { registrarFicha, registrarFichaAdversario, aplicarPadrao, CLASSE_FICHA, adicionarEquipamento, iconeDoItem, imagemDoItem }
+const api = { registrarFicha, registrarFichaAdversario, aplicarPadrao, CLASSE_FICHA, adicionarEquipamento, iconeDoItem, imagemDoItem, CENARIOS, cenarioDe }
 globalThis.EemFicha = api
 
 Hooks.once('init', () => {
@@ -86,7 +87,7 @@ export async function devBoot(base) {
     const txt = await (await fetch(`${base}/templates/${n}`)).text()
     Handlebars.registerPartial(tpl(n), Handlebars.compile(txt))
   }
-  for (const n of ['eem-livro', 'ficha']) {
+  for (const n of ['eem-livro', 'eem-cena', 'ficha']) {
     if (document.querySelector(`#${ID}-${n}`)) continue
     const l = document.createElement('link'); l.id = `${ID}-${n}`; l.rel = 'stylesheet'; l.href = `${base}/styles/${n}.css`
     document.head.append(l)

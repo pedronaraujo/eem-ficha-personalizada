@@ -1,12 +1,13 @@
-<section class="tab eem-tab {{tab.id}} {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+{{#*inline "eemTitulo"}}<a class="eem-abre" data-action="eemAbrir" data-tooltip="{{h.sub}}<br><em>Clique para abrir. Botão direito: mais opções.</em>"><h3>{{h.nome}}</h3></a>{{/inline}}
+<section class="tab eem-tab eem-pag eem-rola {{tab.id}} {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
   <div class="eem-cartas-todas" data-filtro="{{eem.filtro}}">
-  <div class="eem-lin quebra eem-barra-topo">
+  <div class="eem-lin eem-topo-pag">
     <h2 class="eem-esp">{{#if eem.prontas.length}}Prontas para usar{{else}}Habilidades{{/if}}</h2>
-    {{#if eem.cartas.length}}<div class="eem-seg">{{#each eem.filtros as |f|}}<button type="button" class="{{#if f.sel}}sel{{/if}}" data-action="eemFiltro" data-filtro="{{f.id}}" data-tooltip="{{f.n}}">{{f.nome}}</button>{{/each}}</div>{{/if}}
+    {{#if eem.cartas.length}}<div class="eem-filtros">{{#each eem.filtros as |f|}}<button type="button" class="{{#if f.sel}}sel{{/if}}" data-action="eemFiltro" data-filtro="{{f.id}}" data-tooltip="{{f.n}}">{{f.nome}}</button>{{/each}}</div>{{/if}}
     {{#if isOwner}}
     <div class="eem-novo">
-      <button type="button" class="eem-bt ic" data-action="eemMenuNovo" data-tooltip="Adicionar" aria-label="Adicionar"><i class="fas fa-plus"></i></button>
-      <div class="eem-menu" hidden>
+      <button type="button" class="eem-bt q" data-action="eemMenuNovo" data-tooltip="Adicionar" aria-label="Adicionar"><i class="fas fa-plus"></i></button>
+      <div class="eem-menu eem-folha" hidden>
         <button type="button" class="eem-bt" data-action="addItem" data-item-type="ability">Habilidade</button>
         <button type="button" class="eem-bt" data-action="addItem" data-item-type="perk">Benefício</button>
         <button type="button" class="eem-bt" data-action="addItem" data-item-type="quirk">Peculiaridade</button>
@@ -14,60 +15,59 @@
     </div>
     {{/if}}
   </div>
-  {{#if eem.prontas.length}}
-  <div class="eem-prontas">
-    {{#each eem.prontas as |h|}}
-      <article class="eem-carta eem-hab item {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
-        <div class="eem-lin itemContextMenu" data-item-id="{{h.id}}">
-          <img class="eem-med" src="{{h.img}}" alt="">
-          <div class="eem-esp"><a class="eem-hab-nome" data-action="eemAbrir" data-tooltip="Abrir (botão direito: mais opções)">{{h.nome}}</a><div class="eem-sub eem-peq">{{h.sub}}</div></div>
-        </div>
+  {{#each eem.prontas as |h|}}
+    <article class="eem-hab item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
+      <img src="{{h.img}}" alt="">
+      <div class="eem-esp">
+        <div class="eem-lin quebra eem-hab-topo">{{> eemTitulo h=h}}{{#if h.pips.length}}<span class="eem-usos">{{#each h.pips as |u|}}<button type="button" class="eem-uso {{#if u.cheio}}cheio{{/if}}" {{#if @root.isOwner}}data-action="eemUso" data-i="{{@index}}" data-tooltip="{{h.uso}}. Clique para ajustar à mão (avisa no chat)."{{/if}} aria-label="Uso"></button>{{/each}}</span>{{/if}}<span class="eem-sub">{{h.dica}}</span></div>
         <div class="eem-carta-txt" data-action="eemTexto">{{{h.texto}}}</div>
-        <div class="eem-lin">
-          <div class="eem-lin eem-pips eem-esp">
-            {{#each h.pips as |u|}}<span class="eem-pip {{#if u.cheio}}cheio{{/if}}" {{#if @root.isOwner}}data-action="eemUso" data-i="{{@index}}" data-tooltip="{{h.uso}}. Clique para ajustar à mão (avisa no chat)."{{/if}}></span>{{/each}}
-            <span class="eem-sub eem-peq">{{h.dica}}</span>
-          </div>
-          {{#if @root.isOwner}}
-          <button type="button" class="eem-bt ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
-          <button type="button" class="eem-bt v" data-action="eemUsar" data-tooltip="Shift: sem diálogo"><i class="fas fa-dice-d12"></i> Usar</button>
-          {{/if}}
-        </div>
+      </div>
+      {{#if @root.isOwner}}<div class="eem-lin eem-hab-botoes">
+        <button type="button" class="eem-bt q" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>
+        <button type="button" class="eem-bt v" data-action="eemUsar" data-tooltip="Shift: sem diálogo"><i class="fas fa-dice-d12"></i> Usar</button>
+      </div>{{/if}}
+    </article>
+  {{/each}}
+  {{#if eem.usadas.length}}
+  <section class="eem-grupo">
+  <div class="eem-fio"></div>
+  <h2>Já usada{{#if eem.usadas.[1]}}s{{/if}}</h2>
+  {{#each eem.usadas as |h|}}
+    <article class="eem-hab eem-usada item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
+      <img src="{{h.img}}" alt="">
+      <div class="eem-esp"><div class="eem-lin quebra eem-hab-topo">{{> eemTitulo h=h}}<span class="eem-usos">{{#each h.pips as |u|}}<i class="eem-uso"></i>{{/each}}</span></div><div class="eem-sub">{{h.volta}}</div></div>
+      {{#if @root.isOwner}}<div class="eem-lin eem-hab-botoes"><button type="button" class="eem-bt q" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button><button type="button" class="eem-bt" data-action="eemDevolver" data-tooltip="Devolve um uso e avisa no chat"><i class="fas fa-rotate-left"></i> Devolver uso</button></div>{{/if}}
+    </article>
+  {{/each}}
+  </section>
+  {{/if}}
+  {{#if eem.sempre.length}}
+  <section class="eem-grupo">
+  {{#if eem.temAcoesProntas}}<div class="eem-fio"></div><h2>Sempre valendo</h2>{{/if}}
+  <div class="eem-sempre">
+    {{#each eem.sempre as |h|}}
+      <article class="eem-hab eem-passiva item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
+        <img src="{{h.img}}" alt="">
+        <div class="eem-esp">{{> eemTitulo h=h}}<div class="eem-carta-txt curto" data-action="eemTexto">{{{h.texto}}}</div></div>
+        {{#if @root.isOwner}}<button type="button" class="eem-bt q p" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}
       </article>
     {{/each}}
   </div>
-  {{/if}}
-  {{#if eem.usadas.length}}
-  <div class="eem-usadas">
-    <span class="eem-tit">Já usada{{#if eem.usadas.[1]}}s{{/if}}</span>
-    <div class="eem-esp">
-    {{#each eem.usadas as |h|}}
-      <div class="eem-lin eem-usada item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
-        <img class="eem-med p" src="{{h.img}}" alt=""><a class="eem-forte" data-action="eemAbrir">{{h.nome}}</a><span class="eem-sub eem-peq eem-esp">{{h.volta}}</span>
-        <span class="eem-pips-ocultos" hidden>{{#each h.pips as |u|}}<i class="eem-pip"></i>{{/each}}</span>
-        {{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button><button type="button" class="eem-bt mini" data-action="eemDevolver" data-tooltip="Devolve um uso e avisa no chat"><i class="fas fa-rotate-left"></i> Devolver uso</button>{{/if}}
-      </div>
-    {{/each}}
-    </div>
-  </div>
-  {{/if}}
-  {{#if eem.sempre.length}}
-  {{#if eem.prontas.length}}<h2 class="eem-sempre-tit">Sempre valendo</h2>{{/if}}
-  <div class="eem-sempre">
-    {{#each eem.sempre as |h|}}
-      <div class="eem-passiva item itemContextMenu {{#if @root.isOwner}}draggable{{/if}}" data-item-id="{{h.id}}" data-filtro="{{h.filtro}}">
-        <img class="eem-med p" src="{{h.img}}" alt="">
-        <div class="eem-esp"><a class="eem-forte" data-action="eemAbrir" data-tooltip="{{h.sub}}">{{h.nome}}</a><div class="eem-carta-txt curto" data-action="eemTexto">{{{h.texto}}}</div></div>
-        {{#if @root.isOwner}}<button type="button" class="eem-bt mini ic" data-action="eemChat" data-tooltip="Mostrar no chat" aria-label="Mostrar no chat"><i class="fas fa-comment"></i></button>{{/if}}
-      </div>
-    {{/each}}
-  </div>
+  </section>
   {{/if}}
   {{#unless eem.cartas.length}}
     <div class="eem-vazio">
       <p>{{#if eem.nivel0}}Este personagem está no Nível 0. Suba para o Nível 1 para escolher classe, povo e o resto.{{else}}Nenhuma Habilidade ainda.{{/if}}</p>
-      {{#if eem.botoes}}{{#if eem.patreon}}<button type="button" class="eem-bt g gr" data-action="eemNivel"><i class="fas fa-arrow-up"></i> {{#if eem.nivel0}}Subir para o Nível 1{{else}}Subir de Nível{{/if}}</button>{{/if}}{{/if}}
+      {{#if (and eem.botoes eem.patreon)}}<button type="button" class="eem-bt o" data-action="eemNivel"><i class="fas fa-arrow-up"></i> {{#if eem.nivel0}}Subir para o Nível 1{{else}}Subir de Nível{{/if}}</button>{{/if}}
     </div>
   {{/unless}}
   </div>
+  <div class="eem-fio"></div>
+  <div class="eem-lin"><h2 class="eem-esp">Proficiências</h2>{{#if isOwner}}<button type="button" class="eem-bt q p" data-action="modifyProficiencies" data-tag-type="proficiencies" data-tooltip="Editar Proficiências e Deficiências" aria-label="Editar Proficiências e Deficiências"><i class="fas fa-pen"></i></button>{{/if}}</div>
+  <div class="eem-tags">
+    {{#each system.proficiencies as |p|}}<a class="eem-tira azul" data-action="tagToChat" data-tag-type="proficiency" data-tag-value="{{p}}" data-tooltip="Mostrar no chat">{{p}}</a>{{else}}<span class="eem-sub">Nenhuma Proficiência.</span>{{/each}}
+  </div>
+  {{#if system.deficiencies.length}}
+  <div class="eem-tags"><h3>Deficiências</h3>{{#each system.deficiencies as |p|}}<a class="eem-tira" data-action="tagToChat" data-tag-type="deficiency" data-tag-value="{{p}}" data-tooltip="Mostrar no chat">{{p}}</a>{{/each}}</div>
+  {{/if}}
 </section>
